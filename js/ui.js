@@ -1,5 +1,6 @@
 /* Alat bantu tampilan: pembuat elemen, ikon, pemberitahuan, lembar (dialog), salin, dan isian yang saling segar. */
 import { clean } from './mesin/teks.js';
+import { laci, K } from './simpan.js';
 
 export const $ = (s, r) => (r || document).querySelector(s);
 export const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -185,7 +186,7 @@ export const idBaru = () => 'i' + (++nId);
 export function pilihan(p, label, opsi, get, set, o) {
   o = o || {};
   const id = idBaru(), B = opsi.map((q, i) => {
-    const v = q && q.v !== undefined ? q.v : i, b = h('button', { type: 'button', class: 'pil' + (o.w && o.w(i) ? ' pil--w' + o.w(i) : ''), onclick: () => { set(get() === v && !o.wajib ? null : v); p.ubah(); } }, q && q.l != null ? q.l : q, q && q.k ? h('small', null, q.k) : null);
+    const v = q && q.v !== undefined ? q.v : i, b = h('button', { type: 'button', class: 'pil' + (o.w && o.w(i) ? ' pil--w' + o.w(i) : ''), title: q && q.t ? q.t : null, onclick: () => { set(get() === v && !o.wajib ? null : v); p.ubah(); } }, q && q.l != null ? q.l : q, q && q.k ? h('small', null, q.k) : null);
     p.tambah(() => { const on = get() === v; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('pil--auto', !on && !!o.auto && o.auto() === v); });
     return b;
   });
@@ -225,11 +226,63 @@ export function medanPanjang(p, label, get, set, o) {
   el.inp = t;
   return el;
 }
+/* Isian di dalam kalimat: lebarnya mengikuti isinya, jadi paragrafnya tetap terbaca sebagai kalimat.
+   Biru = belum diisi, pink = tidak normal, sama seperti di catatan CPPT. */
+const kelasKata = (el, kosong, abn) => { el.classList.toggle('kata--kosong', !!kosong); el.classList.toggle('kata--abn', !!abn); };
+// opsi: daftar teks. get() null = belum dipilih. o: {abn(i), wajib (tidak ada pilihan kosong)}
+export function kataPilih(p, label, opsi, get, set, o) {
+  o = o || {};
+  const s = h('select', { class: 'kata kata--pilih', 'aria-label': label, onchange: () => { set(s.value === '' ? null : +s.value); p.ubah(); } }, o.wajib ? null : h('option', { value: '' }, '…'), opsi.map((q, i) => h('option', { value: String(i) }, q)));
+  p.tambah(() => { const v = get(); s.value = v == null ? '' : String(v); kelasKata(s, v == null, v != null && o.abn && o.abn(v)); });
+  return s;
+}
+// Dua keadaan, diketuk untuk membalik. teks(nyala) = tulisannya
+export function kataBalik(p, label, teks, get, set, o) {
+  o = o || {};
+  const b = h('button', { type: 'button', class: 'kata' + (o.kelas ? ' ' + o.kelas : ''), 'aria-label': label, onclick: () => { set(!get()); p.ubah(); } });
+  p.tambah(() => { const n = !!get(); b.textContent = teks(n); b.setAttribute('aria-pressed', n ? 'true' : 'false'); kelasKata(b, false, n && !o.netral); });
+  return b;
+}
+// o: {contoh, mode, tipe, maks, wajib (biru selama kosong), lebar (huruf)}
+export function kataIsi(p, label, get, set, o) {
+  o = o || {};
+  const inp = h('input', { class: 'kata kata--isi', type: o.tipe || 'text', inputmode: o.mode || null, 'aria-label': label, placeholder: o.contoh || null, maxlength: o.maks || null, autocomplete: 'off', spellcheck: 'false', style: '--lebar:' + (o.lebar || 3) + 'ch' });
+  inp.addEventListener('input', () => { set(inp.value); p.ubah(); });
+  p.tambah(() => { const v = get() == null ? '' : String(get()); if (inp.value !== v && document.activeElement !== inp) inp.value = v; kelasKata(inp, o.wajib && !clean(v)); });
+  return inp;
+}
 // Bagian yang digambar ulang tiap ada perubahan
 export function hidup(p, fn, kelas) { const el = h('div', { class: kelas || null }); p.tambah(() => { isi(el, fn()); }); return el; }
 export const gugus = (judul, ...anak) => h('section', { class: 'gugus' }, judul ? h('h3', null, judul) : null, anak);
 export const gugusUtama = (judul, ...anak) => h('section', { class: 'gugus' }, h('h2', null, judul), anak);   // langsung di bawah judul halaman
 export const lipat = (judul, buka, ...anak) => h('details', { class: 'lipat', open: buka || null }, h('summary', null, h('span', null, judul), ikon('bawah', 18)), h('div', { class: 'lipat-isi' }, anak));
+/* ---------- Garis pembatas dua kolom ---------- */
+// Digeser, atau panah kiri dan kanan. Klik dua kali atau Enter = lebar awal. Lebarnya diingat di perangkat ini.
+// o: {awal (bagian kiri, 0..1), kiri dan kanan (lebar terkecil, px), label}
+export function pembatas(wadah, nama, o) {
+  const TEBAL = 14, b = h('div', { class: 'batas', role: 'separator', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': o.label, 'aria-valuemin': '0', 'aria-valuemax': '100', title: 'Geser untuk mengatur lebar, klik dua kali untuk kembali ke semula' }, h('i'));
+  let f = +(laci.baca(K.tata) || {})[nama] || o.awal, px = 0;
+  const ruang = () => wadah.clientWidth - TEBAL, jepit = v => Math.max(o.kiri, Math.min(ruang() - o.kanan, v));
+  function pasang() { const r = ruang(); if (r <= 0) return; px = Math.round(jepit(f * r)); wadah.style.setProperty('--kiri', px + 'px'); b.setAttribute('aria-valuenow', Math.round(px / r * 100)); }
+  function ingat() { const t = laci.baca(K.tata) || {}; t[nama] = Math.round(f * 1000) / 1000; laci.tulis(K.tata, t); }
+  const atur = v => { f = jepit(v) / ruang(); pasang(); }, semula = () => { f = o.awal; pasang(); ingat(); };
+  b.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const x0 = e.clientX, k0 = px, gerak = ev => atur(k0 + ev.clientX - x0);
+    const lepas = () => { b.removeEventListener('pointermove', gerak); b.removeEventListener('pointerup', lepas); b.removeEventListener('pointercancel', lepas); document.body.classList.remove('menggeser'); if (px !== k0) ingat(); };
+    b.setPointerCapture(e.pointerId); document.body.classList.add('menggeser');
+    b.addEventListener('pointermove', gerak); b.addEventListener('pointerup', lepas); b.addEventListener('pointercancel', lepas);
+  });
+  b.addEventListener('mousedown', e => e.preventDefault());   // tanpa ini peramban bisa ikut menyeret tautan di sebelahnya
+  b.addEventListener('dblclick', semula);
+  b.addEventListener('keydown', e => {
+    const d = { ArrowLeft: px - 32, ArrowRight: px + 32, Home: 0, End: 1e5 }[e.key];
+    if (d !== undefined) { atur(d); ingat(); } else if (e.key === 'Enter') semula(); else return;
+    e.preventDefault();
+  });
+  new ResizeObserver(pasang).observe(wadah);
+  return b;
+}
 // *teks* atau **teks** jadi tebal
 export function tebalkan(teks, dua) {
   const re = dua ? /(\*\*[^*]+\*\*|\*[^*\n]+\*)/ : /(\*[^*\n]+\*)/;

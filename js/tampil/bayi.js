@@ -1,12 +1,17 @@
-/* Lapor bayi baru lahir: isian di kiri, laporan WhatsApp di kanan (di HP: tombol Lihat laporan). */
-import { h, isi, ikon, tombol, toast, lembar, papan, pilihan, medan, medanPanjang, hidup, gugusUtama as gugus, lipat, salin, tebalkan, tombolBeranda } from '../ui.js';
+/* Lapor bayi baru lahir: isian di kiri, laporan WhatsApp di kanan (di HP: tombol Lihat laporan).
+   Isiannya dirapatkan: persalinan dan keadaan saat lahir diisi langsung di dalam kalimatnya, yang jarang dipakai dilipat. */
+import { h, isi, ikon, tombol, toast, lembar, papan, pilihan, medan, medanPanjang, kataPilih, kataBalik, kataIsi, hidup, lipat, salin, tebalkan, tombolBeranda, pembatas } from '../ui.js';
 import { S, simpan, MAKS_BAYI } from '../simpan.js';
 import { setBayi } from '../setelan.js';
 import * as Y from '../mesin/bayi.js';
 import { uid, clean, jamKini, jamTitik, sidik } from '../mesin/teks.js';
 
+const bagian = (judul, ...anak) => h('section', { class: 'bg' }, h('h2', null, judul), h('div', { class: 'bg-i' }, anak));
+const brs = (...anak) => h('div', { class: 'brs' }, anak);
+const utuh = (...anak) => h('span', { class: 'utuh' }, anak);   // tidak terpotong di ujung baris
+
 export function buat() {
-  const D = S.data, tab = h('div', { class: 'tabs tabs--kertas', role: 'group', 'aria-label': 'Bayi' }), badan = h('div', { class: 'by-badan' }), apung = h('div', { class: 'apung apung--by' });
+  const D = S.data, tab = h('div', { class: 'tabs tabs--kertas', role: 'group', 'aria-label': 'Bayi' }), badan = h('div', { class: 'by-badan' }), apung = h('div', { class: 'apung apung--by' }), batas = pembatas(badan, 'bayi', { awal: 0.62, kiri: 380, kanan: 260, label: 'Lebar isian' });
   if (!D.bayi.length) { const x = Y.bayiBaru(uid('y')); D.bayi.push(x); D.bayiAktif = x.id; }
   const X = () => D.bayi.find(b => b.id === D.bayiAktif) || D.bayi[0];
   const nama = (x, i) => clean(x.nama).replace(/^by\.?\s*/i, '').slice(0, 18) || 'Bayi ' + (i + 1);
@@ -30,31 +35,42 @@ export function buat() {
     gambarTab();
     const x = X(), p = papan(() => { x.ed = true; x.ubah = Date.now(); simpan(); gambarTab(); });
     const g = k => () => x[k], s = k => v => { x[k] = v; }, F = (k, l, o) => medan(p, l, g(k), s(k), o), W = (k, l, o, q) => pilihan(p, l, o, g(k), s(k), q), num = o => Object.assign({ mode: 'decimal' }, o);
-    const wn = i => (i ? 1 : 0);
-    const lahir = h('div', { class: 'tumpuk' }, Y.LAHIR.map(t => pilihan(p, clean(t.pre || '').replace(/^./, c => c.toUpperCase()) || { nangis: 'Tangis', gerak: 'Gerak', kulit: 'Kulit', akral: 'Akral' }[t.id], t.opts.map(o => (o === '-' ? 'tidak ada' : o === '+' ? 'ada' : o)), () => x.lahir[t.id], v => { x.lahir[t.id] = v; }, { wajib: true, w: t.neutral ? null : wn })), F('lahirK', 'Tambahan', { contoh: 'ditulis di akhir kalimat' }));
+    const wn = i => (i ? 1 : 0), Kp = (k, l, q, o) => kataPilih(p, l, q, g(k), s(k), o), Ki = (k, l, o) => kataIsi(p, l, g(k), s(k), o);
+    // S/ paragraf pertama
+    const sekarang = h('button', { type: 'button', class: 'taut', onclick: () => { x.jam = jamKini(); p.ubah(); } }, 'sekarang');
+    p.tambah(() => { sekarang.hidden = !!x.jam; });
+    const salin1 = h('p', { class: 'kalimat' }, 'lahir dengan cara ', Kp('cara', 'Cara lahir', Y.CARA), ' pukul ', utuh(Ki('jam', 'Jam lahir', { tipe: 'time', wajib: true }), ' ', sekarang), ' di ', kataPilih(p, 'Lokasi lahir', Y.LOK, () => Y.lokasi(x), s('lok')), ' dari ibu ',
+      utuh('G', Ki('g', 'G', { mode: 'numeric', maks: 2, wajib: true, lebar: 2 })), ' ', utuh('P', Ki('p', 'P', { mode: 'numeric', maks: 2, wajib: true, lebar: 2 })), ' ', utuh('A', Ki('a', 'A', { mode: 'numeric', maks: 2, wajib: true, lebar: 2 })),
+      ' gr ', utuh(Ki('uk', 'Usia kehamilan', { contoh: '38-39', maks: 20, wajib: true, lebar: 6 }), ' minggu'), ' + ', utuh(Ki('peny', 'Penyerta', { contoh: 'penyerta, mis. BSC 1x', lebar: 20 }), '.'));
+    // S/ paragraf kedua
+    const kata = t => (t.opts.length === 2 && t.pre ? [kataBalik(p, clean(t.pre), n => t.pre + t.opts[n ? 1 : 0], () => x.lahir[t.id] === 1, v => { x.lahir[t.id] = v ? 1 : 0; }, { netral: t.neutral })]
+      : [kataPilih(p, clean(t.pre || '') || { nangis: 'Tangis', gerak: 'Gerak', kulit: 'Kulit', akral: 'Akral' }[t.id], t.opts, () => x.lahir[t.id], v => { x.lahir[t.id] = v; }, { wajib: true, abn: v => v > 0 && !t.neutral }), t.plus ? kataBalik(p, t.plus[1], n => (n ? '' : '+ ') + t.plus[1], () => x[t.plus[0]], v => { x[t.plus[0]] = v; }, { kelas: 'kata--plus' }) : null].filter(Boolean));
+    const lahir = h('p', { class: 'kalimat' }, 'bayi lahir ', Y.LAHIR.map(t => { const K = kata(t), akhir = K.pop(); return [t.pre && (t.opts.length > 2) ? t.pre : null, K.map(q => [q, ' ']), utuh(akhir, ','), ' ']; }), utuh(Ki('lahirK', 'Tambahan saat lahir', { contoh: 'tambahan', lebar: 9 }), '.'));
     const dw = lipat('Skor Downes', x.dw.some(v => v != null), Y.DOWNES.map((d, i) => pilihan(p, d.lab, d.opts.map((o, j) => ({ l: o, k: String(j) })), () => x.dw[i], v => { x.dw[i] = v; }, { auto: () => (i ? 0 : Y.downesRR(x)), w: wn, ket: i ? null : 'Otomatis dari RR sampai dipilih sendiri.' })), hidup(p, () => { const r = Y.downes(x); return h('p', { class: 'ket' }, r.ok ? 'Total ' + r.total + ', ' + r.label + '. Komponen yang belum dipilih dihitung 0.' : 'Isi RR atau pilih frekuensi napas supaya skornya ditulis.'); }));
-    const pf = lipat('Pemeriksaan fisik', false, h('p', { class: 'ket' }, 'Terisi bawaan normal. Baris yang dikosongkan tidak ditulis.'), Y.PF.map(q => {
+    const pf = lipat('Kepala sampai ekstremitas', false, h('p', { class: 'ket' }, 'Terisi bawaan normal. Baris yang dikosongkan tidak ditulis.'), Y.PF.map(q => {
       const k = q[0], f = medan(p, q[1], () => Y.pfIsi(x, setBayi(), k), v => { x.pf[k] = v; }, { contoh: k === 'gen' && x.sex == null ? 'pilih jenis kelamin dulu' : 'tidak ditulis', kelas: 'medan--penuh' });
-      const b = h('button', { type: 'button', class: 'taut', onclick: () => { delete x.pf[k]; f.inp.value = Y.pfIsi(x, setBayi(), k); p.ubah(); } }, 'Kembalikan bawaan');
+      const b = h('button', { type: 'button', class: 'taut', title: 'Kembalikan ke bawaan', onclick: () => { delete x.pf[k]; f.inp.value = Y.pfIsi(x, setBayi(), k); p.ubah(); } }, 'bawaan');
       p.tambah(() => { b.hidden = !(k in x.pf) || x.pf[k] === Y.pfBawaan(x, setBayi(), k); });
       f.append(b);
       return f;
     }));
-    const terapi = h('div', { class: 'baris', role: 'group', 'aria-label': 'Terapi saat ini' }, h('div', { class: 'baris-l' }, 'Terapi saat ini'), h('div', { class: 'pils' }, Y.TERAPI.map((t, i) => { const b = h('button', { type: 'button', class: 'pil', onclick: () => { const j = x.ter.indexOf(i); if (j >= 0) x.ter.splice(j, 1); else x.ter.push(i); p.ubah(); } }, t); p.tambah(() => b.setAttribute('aria-pressed', x.ter.indexOf(i) >= 0 ? 'true' : 'false')); return b; })));
-    const jam = F('jam', 'Jam lahir', { tipe: 'time' });
-    jam.append(h('button', { type: 'button', class: 'taut', onclick: () => { x.jam = jamKini(); jam.inp.value = x.jam; p.ubah(); } }, 'Sekarang'));
+    const terapi = h('div', { class: 'pils', role: 'group', 'aria-label': 'Terapi saat ini' }, Y.TERAPI.map((t, i) => { const b = h('button', { type: 'button', class: 'pil', onclick: () => { const j = x.ter.indexOf(i); if (j >= 0) x.ter.splice(j, 1); else x.ter.push(i); p.ubah(); } }, t); p.tambah(() => b.setAttribute('aria-pressed', x.ter.indexOf(i) >= 0 ? 'true' : 'false')); return b; }));
+    const sesak = lipat('Oksigen, SpO2 tangan dan kaki, Downes', x.o2 != null || !!clean(x.taka) || !!clean(x.kaki) || x.dw.some(v => v != null),
+      brs(W('o2', null, Y.O2, { w: () => 1, label: 'Oksigen' }), F('lpm', 'Aliran', num({ satuan: 'LPM', bila: () => x.o2 != null }))),
+      brs(F('taka', 'SpO2 tangan kanan', { contoh: '90-97', satuan: '%' }), F('kaki', 'SpO2 kaki', { contoh: '88-95', satuan: '%' }), W('kakiSide', null, ['kanan (KaKa)', 'kiri (KaKi)'], { wajib: true, label: 'Kaki yang diukur', bila: () => !!clean(x.kaki) })), dw);
     const form = h('div', { class: 'by-form' },
-      gugus('Identitas', W('lok', 'Lokasi', Y.LOK, { auto: () => Y.lokasi(x), ket: () => (x.lok == null && x.cara != null ? 'Otomatis dari cara lahir.' : '') }), F('nama', 'Atas nama', { contoh: 'By. Ny. Melati', kelas: 'medan--penuh', maks: 80 }), W('sex', 'Jenis kelamin', Y.SEXS), h('div', { class: 'data' }, F('hari', 'Usia', num({ satuan: 'hari' })))),
-      gugus('Persalinan', W('cara', 'Cara lahir', Y.CARA), h('div', { class: 'data' }, jam, F('g', 'G', num({ maks: 2 })), F('p', 'P', num({ maks: 2 })), F('a', 'A', num({ maks: 2 })), F('uk', 'Usia kehamilan', { contoh: 'mis. 38-39', satuan: 'minggu', maks: 20 })), F('peny', 'Penyerta', { contoh: 'mis. BSC 1x, kontraksi', kelas: 'medan--penuh' })),
-      gugus('Asesmen', W('ncb', 'Masa gestasi', [{ l: 'NCB', k: 'cukup bulan' }, { l: 'NKB', k: 'kurang bulan' }, { l: 'NLB', k: 'lebih bulan' }], { auto: () => Y.gestasiAuto(x.uk), w: wn, ket: () => (x.ncb == null && Y.gestasiAuto(x.uk) != null ? 'Otomatis dari usia kehamilan.' : '') }), W('smk', 'Ukuran', [{ l: 'SMK', k: 'sesuai' }, { l: 'KMK', k: 'kecil' }, { l: 'BMK', k: 'besar' }], { w: wn }), medanPanjang(p, 'Tambahan', g('aX'), s('aX'), { baris: '2', contoh: 'Satu per baris, ditulis di bawah NCB SMK' })),
-      gugus('Saat lahir', lahir),
-      gugus('Keadaan dan tanda vital', W('ku', 'Ku/Kes', Y.KU, { w: wn }), F('kuK', 'Tambahan', { kelas: 'medan--penuh' }), h('div', { class: 'data' }, F('hr1', 'HR awal', num({ satuan: 'x/menit' })), F('hr2', 'HR ulang', num({ satuan: 'x/menit' })), F('rr', 'RR', num({ satuan: 'x/menit' })), F('s', 'Suhu', num({ satuan: '°C' })), F('spo2', 'SpO2 RA', num({ satuan: '%' })), F('gds', 'GDS', num({ satuan: 'mg/dL' }))), F('spo2K', 'Keterangan SpO2', { contoh: 'mis. akral tidak sianosis', kelas: 'medan--penuh' }),
-        W('o2', 'Oksigen', Y.O2, { w: () => 1 }), h('div', { class: 'data' }, F('lpm', 'Aliran', num({ satuan: 'LPM', bila: () => x.o2 != null })), F('taka', 'SpO2 tangan kanan', { contoh: '90-97', satuan: '%' }), F('kaki', 'SpO2 kaki', { contoh: '88-95', satuan: '%' })), W('kakiSide', 'Kaki yang diukur', ['kanan (KaKa)', 'kiri (KaKi)'], { wajib: true, bila: () => !!clean(x.kaki) }),
-        h('div', { class: 'data' }, F('a1', 'Apgar menit 1', num()), F('a5', 'menit 5', num()), F('a10', 'menit 10', num())), dw),
-      gugus('Antropometri', h('div', { class: 'data' }, Y.ANTRO.map(q => F(q[0], q[1], num({ satuan: q[2] }))))), pf, gugus('Terapi', terapi, medanPanjang(p, 'Tambahan', g('terX'), s('terX'), { baris: '2', contoh: 'Satu per baris' })));
+      bagian('Identitas', brs(F('nama', 'Atas nama', { contoh: 'By. Ny. Melati', kelas: 'medan--lebar', maks: 80 }), W('sex', null, Y.SEXS, { label: 'Jenis kelamin' }), F('hari', 'Usia', num({ satuan: 'hari' })))),
+      bagian('Persalinan', salin1),
+      bagian('Saat lahir', lahir),
+      bagian('Asesmen', brs(W('ncb', null, [{ l: 'NCB', t: 'cukup bulan' }, { l: 'NKB', t: 'kurang bulan' }, { l: 'NLB', t: 'lebih bulan' }], { auto: () => Y.gestasiAuto(x.uk), w: wn, label: 'Masa gestasi' }), W('smk', null, [{ l: 'SMK', t: 'sesuai masa kehamilan' }, { l: 'KMK', t: 'kecil masa kehamilan' }, { l: 'BMK', t: 'besar masa kehamilan' }], { w: wn, label: 'Ukuran' }), medanPanjang(p, 'Tambahan', g('aX'), s('aX'), { baris: '1', contoh: 'satu per baris' }))),
+      bagian('Tanda vital', h('p', { class: 'kalimat' }, 'Ku/Kes: ', Kp('ku', 'Ku/Kes', Y.KU, { abn: v => v > 0 }), ', ', Ki('kuK', 'Tambahan Ku/Kes', { contoh: 'tambahan', lebar: 9 })),
+        brs(F('hr1', 'HR', num()), F('hr2', 'HR ulang', num()), F('rr', 'RR', num()), F('s', 'Suhu', num({ satuan: '°C' })), F('spo2', 'SpO2', num({ satuan: '%' })), F('gds', 'GDS', num({ satuan: 'mg/dL', kelas: 'medan--sedang' })), F('a1', 'Apgar 1′', num()), F('a5', '5′', num({ kelas: 'medan--pendek' })), F('a10', '10′', num({ kelas: 'medan--pendek' })), F('spo2K', 'Ket. SpO2', { contoh: 'akral tidak sianosis', kelas: 'medan--ket' })), sesak),
+      bagian('Ukuran', brs(Y.ANTRO.map(q => F(q[0], q[1], num({ satuan: q[2] }))))),
+      bagian('Fisik', pf),
+      bagian('Terapi', terapi, medanPanjang(p, 'Tambahan', g('terX'), s('terX'), { baris: '1', contoh: 'satu per baris' })));
     const lap = hidup(p, () => { const t = teks(), k = Y.kurang(x); return [h('div', { class: 'surat' }, t.split('\n').map(l => h('p', null, l ? tebalkan(l) : h('br')))), k.length ? h('p', { class: 'ket' }, 'Belum diisi: ' + k.join(', ') + '.') : null]; }, 'by-surat');
     const kanan = h('aside', { class: 'by-lap', 'aria-label': 'Laporan' }, h('div', { class: 'by-lapkop' }, h('h2', null, 'Laporan'), tombol('', hapus, { ikon: 'hapus', kelas: 'tb--polos', judul: 'Hapus laporan ini' }), tombol('Salin WA', salinLaporan, { ikon: 'salin', kelas: 'tb--utama' })), lap);
-    isi(badan, form, kanan);
+    isi(badan, form, batas, kanan);
     isi(apung, tombol('Lihat laporan', () => { const t = teks(); lembar('Laporan bayi', [h('div', { class: 'surat' }, t.split('\n').map(l => h('p', null, l ? tebalkan(l) : h('br')))), h('button', { type: 'button', class: 'taut taut--bahaya', onclick: e => { e.target.closest('dialog').querySelector('.lembar-kop button:last-child').click(); hapus(); } }, 'Hapus laporan ini')], { kaki: [tombol('Salin WA', salinLaporan, { ikon: 'salin', kelas: 'tb--utama' })] }); }, { kelas: 'tb--garis' }), tombol('Salin WA', salinLaporan, { ikon: 'salin', kelas: 'tb--utama' }));
   }
   gambar();

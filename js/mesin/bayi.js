@@ -15,7 +15,7 @@ export const LAHIR = [
   { id: 'gerak', opts: ['gerak aktif', 'gerak kurang aktif', 'tidak bergerak'] },
   { id: 'kulit', opts: ['kulit kemerahan', 'kulit pucat', 'kulit kebiruan'] },
   { id: 'akral', opts: ['akral tidak kebiruan', 'akral kebiruan'] },
-  { id: 'ketuban', pre: 'sisa ketuban ', opts: ['jernih', 'keruh', 'hijau', 'bercampur darah'] },
+  { id: 'ketuban', pre: 'sisa ketuban ', opts: ['jernih', 'keruh', 'hijau', 'hijau lumpur', 'cokelat', 'cokelat-kehitaman'], plus: ['darah', 'bercampur darah'] },   // plus: tambahan yang bisa mendampingi pilihan mana pun
   { id: 'lilitan', pre: 'lilitan tali pusat ', opts: ['-', '1x', '2x', '3x'] },
   { id: 'vakum', pre: 'vakum ', opts: ['-', '+'] },
   { id: 'caput', pre: 'caput ', opts: ['-', '+'] },
@@ -55,7 +55,7 @@ export function bayiBaru(id) {
   return {
     id, ubah: 0, ed: false,
     lok: null, nama: '', sex: null, hari: '0', ncb: null, smk: null, aX: '',
-    cara: null, jam: '', g: '', p: '', a: '', uk: '', peny: '', lahir, lahirK: '',
+    cara: null, jam: '', g: '', p: '', a: '', uk: '', peny: '', lahir, darah: false, lahirK: '',
     ku: 0, kuK: '', hr1: '', hr2: '', rr: '', s: '', spo2: '', spo2K: '', gds: '',
     o2: null, lpm: '', taka: '', kaki: '', kakiSide: 0,
     a1: '', a5: '', a10: '', dw: [null, null, null, null, null],   // null = otomatis (dari RR) atau bawaan 0
@@ -106,7 +106,7 @@ export function laporan(x, set) {
   const uk = v(x.uk), peny = noDot(x.peny).split(',').map(s => clean(s).replace(/^\+\s*/, '')).filter(Boolean);
   L.push('Bayi ' + (sx == null ? '...' : SEXS[sx]) + ' lahir dengan cara ' + (x.cara == null ? '...' : CARA[x.cara]) + ' pukul ' + dots(x.jam) + ' WIB di ' + lok + (set.rs ? ' ' + set.rs : '') +
     ' dari ibu G' + dots(x.g) + 'P' + dots(x.p) + 'A' + dots(x.a) + ' gr ' + (uk ? (/minggu|mgg/i.test(uk) ? uk : uk + ' minggu') : '... minggu') + (peny.length ? ' + ' + peny.join(' + ') : '') + '.', '');
-  const toks = LAHIR.map(t => (t.pre || '') + t.opts[x.lahir[t.id]]);
+  const toks = LAHIR.map(t => (t.pre || '') + t.opts[x.lahir[t.id]] + (t.plus && x[t.plus[0]] ? ' ' + t.plus[1] : ''));
   if (v(x.lahirK)) toks.push(noDot(x.lahirK));
   L.push('bayi lahir ' + toks.join(', ') + '.', '');
   L.push('O/');

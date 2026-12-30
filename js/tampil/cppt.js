@@ -1,14 +1,14 @@
 /* CPPT: satu lembar teks per bed di dalam map lemon.
    Komputer: selalu tiga lembar berdampingan. HP: satu lembar, bed lain di tab. */
 import { $, $$, h, isi, ikon, tombol, toast, tutupToast, lembar, salin, layarHP, tundaan, tombolBeranda } from '../ui.js';
-import { S, simpan, bedBaru, MAKS_BED } from '../simpan.js';
+import { S, simpan, diam, bedBaru, MAKS_BED } from '../simpan.js';
 import { teksBed, isiAwal } from '../setelan.js';
 import { clean, jamKini, jamTitik, sidik, hariIni, kemarin } from '../mesin/teks.js';
 import * as C from '../mesin/catatan.js';
 import { labSatukan, labSerialTeks, labCuplik } from '../mesin/lab.js';
 import { bukaSisip } from './sisip.js';
 
-let el = null, papan = null, tab = null, apung = null, L = [], maya = [], hal = 0, penuh = null, per = 1, aktif = null, pantau = null;
+let el = null, papan = null, tab = null, apung = null, L = [], hal = 0, penuh = null, per = 1, aktif = null, pantau = null;
 const jejak = new Map(), gulirIngat = new Map();   // langkah urung per bed; letak gulir per bed
 
 // HP satu lembar, tablet tegak dua, komputer selalu tiga
@@ -16,20 +16,17 @@ const perLayar = () => (layarHP() ? 1 : innerWidth < 1000 ? 2 : 3);
 
 /* ---------- Bed ---------- */
 const nyata = () => S.data.bed;
-const slot = () => nyata().concat(per === 1 ? [] : maya);
-export const bedDari = id => nyata().find(b => b.id === id) || maya.find(b => b.id === id) || null;
-const isMaya = b => maya.indexOf(b) >= 0;
+export const bedDari = id => nyata().find(b => b.id === id) || null;
 const namaBaru = n => 'Bed ' + n;
-function nomorKosong() { const ada = new Set(nyata().concat(maya).map(b => b.nama)); let n = nyata().length + 1; while (ada.has(namaBaru(n))) n++; return n; }
-// Komputer: lembar kosong pelengkap supaya selalu tiga. Baru jadi bed sungguhan setelah diisi
+function nomorKosong() { const ada = new Set(nyata().map(b => b.nama)); let n = nyata().length + 1; while (ada.has(namaBaru(n))) n++; return n; }
+const tambahKosong = () => nyata().push(bedBaru(namaBaru(nomorKosong())));
+// Komputer: jumlah lembar selalu kelipatan tiga, jadi satu halaman tidak pernah bolong
 function lengkapi() {
-  if (per === 1) { maya = []; return; }
-  const n = nyata().length, mau = Math.min(MAKS_BED, Math.max(Math.ceil(n / per), hal + 1) * per) - n;
-  while (maya.length > Math.max(0, mau)) maya.pop();
-  while (maya.length < mau) { const b = bedBaru(namaBaru(nomorKosong())); maya.push(b); }
+  if (per === 1) return;
+  const mau = Math.min(MAKS_BED, Math.ceil(nyata().length / per) * per);
+  if (nyata().length < mau) diam(() => { while (nyata().length < mau) tambahKosong(); });
 }
-function wujud(b) { const i = maya.indexOf(b); if (i < 0) return; maya.splice(i, 1); S.data.seq++; nyata().push(b); }
-function pegang(b) { aktif = b.id; if (!isMaya(b) && S.data.aktif !== b.id) { S.data.aktif = b.id; simpan(); } }
+function pegang(b) { aktif = b.id; if (S.data.aktif !== b.id) { S.data.aktif = b.id; simpan(); } }
 
 /* ---------- Langkah urung ---------- */
 const jejakDari = id => { if (!jejak.has(id)) jejak.set(id, { a: [], i: -1, t: 0 }); return jejak.get(id); };
@@ -56,7 +53,6 @@ function langkah(o, arah) {
 
 /* ---------- Isi ---------- */
 function simpanBed(b, t) {
-  wujud(b);
   if (b.tp) b.tp = C.geser(b.tp, teksBed(b), t);
   if (t === isiAwal()) { b.ed = false; b.t = ''; b.tp = null; } else { b.ed = true; b.t = t; }
   if (b.raw.length) { const ada = new Set(t.split('\n')); b.raw = b.raw.filter(x => ada.has(x[0])); }
@@ -139,10 +135,9 @@ function segarkan(o) { lukis(o); tandai(o); alatSegar(o); }
 function alatSegar(o) {
   const b = bedDari(o.id), J = jejakDari(o.id), t = o.ta.value;
   if (!b) return;
-  o.bUndo.disabled = J.i <= 0; o.bRedo.disabled = J.i >= J.a.length - 1;
-  const s = sidik(t), wa = b.wa && b.wa.s === s, sp = b.soap && b.soap.s === s;
+  if (apung && o === kini()) { apung.undo.disabled = J.i <= 0; apung.redo.disabled = J.i >= J.a.length - 1; }
+  const s = sidik(t), wa = b.wa && b.wa.s === s;
   [o.bWa, apung && o === kini() ? apung.wa : null].forEach(x => { if (x) { x.classList.toggle('sudah', !!wa); x.lastChild.textContent = wa ? 'WA ' + b.wa.j : 'Salin WA'; x.title = wa ? 'Sudah disalin pukul ' + b.wa.j + ' dan belum berubah' : 'Salin konsul WA'; } });
-  [o.bSoap, apung && o === kini() ? apung.soap : null].forEach(x => { if (x) { x.classList.toggle('sudah', !!sp); x.title = sp ? 'Sudah disalin pukul ' + b.soap.j + ' dan belum berubah' : 'Salin SOAP polos untuk EMR'; } });
   bahaya(o, t);
 }
 function bahaya(o, t) {
@@ -338,7 +333,7 @@ function salinBed(o, soap) {
   salin(x).then(ok => {
     if (!ok || S.terkunci) return;
     const n = C.kosong(t).length > 0;
-    if (!isMaya(b)) { b[soap ? 'soap' : 'wa'] = { s: sidik(t), j: jamTitik(jamKini()) }; simpan(); }
+    b[soap ? 'soap' : 'wa'] = { s: sidik(t), j: jamTitik(jamKini()) }; simpan();
     alatSegar(o);
     toast((soap ? 'SOAP ' : 'Konsul WA ') + b.nama + ' tersalin' + (n ? ', masih ada isian kosong' : ''), n ? { aksi: { label: 'Lihat', fn: () => keKosong(o, 1) } } : null);
   });
@@ -353,16 +348,10 @@ function lembarBed(b) {
   o.gulir = h('div', { class: 'gulir' }, h('div', { class: 'kertas' }, o.sorot, o.ta, o.tanda));
   o.bahaya = h('div', { class: 'bahaya', role: 'alert', hidden: true });
   o.bWa = tombol('Salin WA', () => salinBed(o, false), { ikon: 'salin', kelas: 'tb--utama tb--wa' });
-  o.bSoap = tombol('SOAP', () => salinBed(o, true), { kelas: 'tb--garis' });
-  o.bUndo = tombol('', () => langkah(o, -1), { ikon: 'undo', judul: 'Urungkan', kelas: 'tb--polos' });
-  o.bRedo = tombol('', () => langkah(o, 1), { ikon: 'redo', judul: 'Ulangi', kelas: 'tb--polos' });
   o.nama = h('button', { type: 'button', class: 'lbr-nama', title: 'Ganti nama, pakai nomor bed', onclick: () => gantiNama(o) }, h('span', null, b.nama), ikon('pena', 15));
   o.bPenuh = tombol('', () => { penuh = penuh === o.id ? null : o.id; susun(); }, { ikon: 'lebar', judul: 'Perbesar', kelas: 'tb--polos lbr-penuh' });
-  o.kop = h('div', { class: 'lbr-kop' }, o.nama, h('span', { class: 'lbr-renggang' }), o.bPenuh, o.bSoap, o.bWa, tombol('', () => menuBed(o), { ikon: 'lagi', judul: 'Menu ' + b.nama, kelas: 'tb--polos' }));
-  o.alat = h('div', { class: 'lbr-alat', role: 'toolbar', 'aria-label': 'Alat catatan' }, o.bUndo, o.bRedo, h('span', { class: 'lbr-renggang' }),
-    tombol('TTV', () => { const r = C.sisipTTV(o.ta.value, jamTitik(jamKini())); ubahTeks(o, r.t, { kursor: [r.a, r.z], fokus: true }); }, { ikon: 'detak', judul: 'TTV jam sekarang', kelas: 'tb--polos' }),
-    tombol('Sisip', () => sisip(o), { ikon: 'sisip', judul: 'Template dan alat', kelas: 'tb--sisip' }));
-  o.el = h('section', { class: 'lbr', 'aria-label': b.nama }, o.kop, o.alat, o.bahaya, h('div', { class: 'lbr-kertas' }, o.gulir));
+  o.kop = h('div', { class: 'lbr-kop' }, o.nama, h('span', { class: 'lbr-renggang' }), o.bPenuh, tombol('', () => sisip(o), { ikon: 'sisip', judul: 'Sisip template atau alat', kelas: 'tb--sisip' }), o.bWa, tombol('', () => menuBed(o), { ikon: 'lagi', judul: 'Menu ' + b.nama, kelas: 'tb--polos' }));
+  o.el = h('section', { class: 'lbr', 'aria-label': b.nama }, o.kop, o.bahaya, h('div', { class: 'lbr-kertas' }, o.gulir));
   o.segarAlat = tundaan(() => { if (o.ta.isConnected) alatSegar(o); }, 220);
   o.ta.addEventListener('beforeinput', e => { o.pilih = [o.ta.selectionStart, o.ta.selectionEnd]; if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); langkah(o, e.inputType === 'historyUndo' ? -1 : 1); } });
   o.ta.addEventListener('input', e => { diketik(o, e); o.pilih = null; });
@@ -387,6 +376,7 @@ function sisip(o) {
   pegang(b);
   bukaSisip({
     bed: b, teks: () => o.ta.value,
+    ttv: () => { const r = C.sisipTTV(o.ta.value, jamTitik(jamKini())); ubahTeks(o, r.t, { kursor: [r.a, r.z], fokus: true }); },
     template: (t, ganti) => {
       const x = t.isi, v = o.ta.value;
       if (ganti) { ubahTeks(o, x, { lepasEmr: true, atas: true, pesan: t.nama + ' dipakai di ' + b.nama }); return; }
@@ -402,45 +392,46 @@ function sisip(o) {
 function gantiNama(o) {
   const b = bedDari(o.id), inp = h('input', { id: 'nm-bed', class: 'in', type: 'text', maxlength: '24', autocomplete: 'off', value: /^Bed \d+$/.test(b.nama) ? '' : b.nama, placeholder: b.nama });
   const f = h('form', { class: 'satu-kolom' }, h('label', { for: 'nm-bed' }, 'Nomor bed'), inp, h('p', { class: 'ket' }, 'Pakai nomor bed atau ruang, bukan nama pasien. Contoh: IGD 4, 12A.'), h('button', { type: 'submit', class: 'tb tb--utama tb--penuh' }, h('span', null, 'Simpan nama')));
-  f.addEventListener('submit', e => { e.preventDefault(); const n = clean(inp.value).slice(0, 24); if (n) { wujud(b); b.nama = n; simpan(); } D.tutup(); gambar(); });
+  f.addEventListener('submit', e => { e.preventDefault(); const n = clean(inp.value).slice(0, 24); if (n) { b.nama = n; simpan(); } D.tutup(); gambar(); });
   const D = lembar('Nama ' + b.nama, f, { fokus: inp });
 }
 function menuBed(o) {
-  const b = bedDari(o.id), hapusable = !isMaya(b);
+  const b = bedDari(o.id), J = jejakDari(o.id);
   const brs = (ik, t, k, fn, kelas) => h('li', null, h('button', { type: 'button', class: 'menu-b' + (kelas || ''), onclick: () => { D.tutup('senyap'); fn(); } }, ikon(ik), h('span', null, h('b', null, t), k ? h('small', null, k) : null)));
   const D = lembar(b.nama, h('ul', { class: 'menu-l' },
-    brs('pena', 'Ganti nama', 'Pakai nomor bed', () => gantiNama(o)),
+    J.i > 0 ? brs('undo', 'Urungkan', 'Kembali satu langkah', () => langkah(o, -1)) : null,
+    J.i < J.a.length - 1 ? brs('redo', 'Ulangi', 'Maju satu langkah', () => langkah(o, 1)) : null,
+    brs('salin', 'Salin SOAP untuk EMR', 'Teks polos, urutan S, O, A, P', () => salinBed(o, true)),
     brs('rapikan', 'Rapikan semua tanda !', 'Lab, obat, TTV, dan huruf besar sekaligus', () => rapikanSemua(o)),
     brs('hapus', 'Buang isian kosong', 'Baris template yang belum diisi dibuang', () => { const u = C.buangKosong(o.ta.value); if (u === o.ta.value) toast('Tidak ada isian kosong yang bisa dibuang'); else ubahTeks(o, u, { pesan: 'Isian kosong dibuang' }); }),
+    brs('pena', 'Ganti nama', 'Pakai nomor bed', () => gantiNama(o)),
     brs('putar', 'Mulai ulang catatan', 'Kembali ke template awal', () => ubahTeks(o, isiAwal(), { lepasEmr: true, atas: true, pesan: b.nama + ' dikosongkan' })),
     brs('oper', 'Salin operan semua bed', 'Diagnosis dan plan tiap bed', () => import('./operan.js').then(m => m.bukaOperan())),
-    hapusable ? brs('tutup', 'Hapus ' + b.nama, 'Catatan dan isian alatnya ikut terhapus', () => hapusBed(b), ' menu-b--bahaya') : null));
+    brs('tutup', 'Hapus ' + b.nama, 'Catatan dan isian alatnya ikut terhapus', () => hapusBed(b), ' menu-b--bahaya')));
 }
 function hapusBed(b) {
-  const i = nyata().indexOf(b);
+  const B = nyata(), i = B.indexOf(b), lama = B.slice();
   if (i < 0) return;
-  nyata().splice(i, 1);
-  if (!nyata().length) { const n = bedBaru('Bed 1'); nyata().push(n); }
-  const p = nyata()[Math.min(i, nyata().length - 1)];
+  B.splice(i, 1);
+  // komputer: sisa halaman terakhir yang belum disentuh ikut dibuang, jadi halaman kosong hilang sekali hapus
+  const sisa = per > 1 ? B.length % per : 0;
+  if (sisa && B.length > per && B.slice(-sisa).every(x => !x.ed)) B.splice(-sisa);
+  if (!B.length) tambahKosong();
   if (penuh === b.id) penuh = null;
+  const p = B[Math.min(i, B.length - 1)];
   pegang(p); simpan(); keHalaman(p); gambar();
-  toast(b.nama + ' dihapus', { aksi: { label: 'Urungkan', fn: () => { if (S.terkunci) return; if (nyata().length === 1 && !nyata()[0].ed) nyata().splice(0, 1); nyata().splice(Math.min(i, nyata().length), 0, b); pegang(b); simpan(); keHalaman(b); gambar(); } } });
+  toast(b.nama + ' dihapus', { aksi: { label: 'Urungkan', fn: () => { if (S.terkunci) return; const baru = nyata().filter(x => lama.indexOf(x) < 0 && x.ed); nyata().splice(0, nyata().length, ...lama.concat(baru).slice(0, MAKS_BED)); pegang(b); simpan(); keHalaman(b); gambar(); } } });
 }
+// HP: satu bed baru, langsung diberi nama. Komputer: satu halaman baru, walaupun lembar yang ada belum terisi
 function tambah() {
-  if (nyata().length >= MAKS_BED) { toast('Maksimal ' + MAKS_BED + ' bed'); return; }
-  if (per === 1) {
-    const b = bedBaru(namaBaru(nomorKosong()));
-    S.data.seq++; nyata().push(b); pegang(b); simpan(); keHalaman(b); gambar();
-    gantiNama(kini());
-    return;
-  }
-  // komputer: halaman berikutnya dengan tiga lembar kosong
-  penuh = null; hal = Math.floor(nyata().length / per); if (nyata().length % per === 0 && nyata().length === 0) hal = 0;
-  gambar();
-  const o = L.find(x => isMaya(bedDari(x.id))) || L[0];
-  aktif = o.id; o.ta.focus({ preventScroll: true });
+  const n = nyata().length;
+  if (n >= MAKS_BED) { toast('Maksimal ' + MAKS_BED + ' bed'); return; }
+  for (let i = 0; i < per && nyata().length < MAKS_BED; i++) tambahKosong();
+  const b = nyata()[n];
+  penuh = null; pegang(b); simpan(); keHalaman(b); gambar();
+  if (per === 1) gantiNama(kini()); else kini().ta.focus({ preventScroll: true });
 }
-function keHalaman(b) { const i = slot().indexOf(b); hal = i < 0 ? 0 : Math.floor(i / per); }
+function keHalaman(b) { hal = Math.max(0, Math.floor(nyata().indexOf(b) / per)); }
 
 /* ---------- Gambar ---------- */
 function tabBed() {
@@ -454,10 +445,9 @@ function gambar() {
   if (S.terkunci || !el) return;
   per = perLayar();
   papan.style.setProperty('--per', per);
-  const maks = Math.max(0, Math.ceil(nyata().length / per) - (per === 1 ? 1 : 0));   // komputer: boleh satu halaman kosong di belakang
-  hal = Math.min(hal, maks);
   lengkapi();
-  const B = slot().slice(hal * per, hal * per + per);
+  hal = Math.min(hal, Math.ceil(nyata().length / per) - 1);
+  const B = nyata().slice(hal * per, hal * per + per);
   if (penuh && !B.some(b => b.id === penuh)) penuh = null;
   if (!B.some(b => b.id === aktif)) pegang(B[0]);
   L.forEach(o => clearTimeout(o.tT));
@@ -473,29 +463,32 @@ function susun() {
   L.forEach(tandai);
 }
 export function buat() {
-  aktif = S.data.aktif; penuh = null; maya = []; per = perLayar();
+  aktif = S.data.aktif; penuh = null; per = perLayar();
   hal = Math.max(0, Math.floor(nyata().findIndex(b => b.id === aktif) / per));
   tab = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Bed' });
   papan = h('div', { class: 'papan' });
-  apung = { wa: tombol('Salin WA', () => salinBed(kini(), false), { ikon: 'salin', kelas: 'tb--utama tb--wa' }), soap: tombol('SOAP', () => salinBed(kini(), true), { kelas: 'tb--garis' }) };
+  // HP: tombolnya melayang di kanan bawah. Saat mengetik jadi satu baris tepat di atas papan ketik
+  const tetap = b => { b.addEventListener('mousedown', e => e.preventDefault()); return b; };   // papan ketik tidak ikut tertutup
+  apung = { undo: tetap(tombol('', () => langkah(kini(), -1), { ikon: 'undo', judul: 'Urungkan', kelas: 'tb--polos apung-ketik' })), redo: tetap(tombol('', () => langkah(kini(), 1), { ikon: 'redo', judul: 'Ulangi', kelas: 'tb--polos apung-ketik' })),
+    sisip: tombol('', () => sisip(kini()), { ikon: 'sisip', judul: 'Sisip template atau alat', kelas: 'tb--sisip' }), wa: tombol('Salin WA', () => salinBed(kini(), false), { ikon: 'salin', kelas: 'tb--utama tb--wa' }) };
   el = h('section', { class: 'cppt' }, h('h1', { class: 'luar-layar' }, 'CPPT'),
     h('header', { class: 'cppt-atas' }, tombolBeranda(), tab),
-    papan, h('div', { class: 'apung' }, apung.soap, apung.wa));
+    papan, h('div', { class: 'apung', role: 'toolbar', 'aria-label': 'Alat catatan' }, apung.undo, apung.redo, apung.sisip, apung.wa));
   let lebar = 0;
   return {
     el,
     masuk() {
       gambar();
-      pantau = new ResizeObserver(() => { const w = papan.clientWidth, p = perLayar(); if (p !== per) { const b = bedDari(aktif), n = b && !isMaya(b) ? b : nyata()[0]; per = p; maya = []; keHalaman(n); gambar(); } else if (w !== lebar) { lebar = w; L.forEach(tandai); } });
+      pantau = new ResizeObserver(() => { const w = papan.clientWidth, p = perLayar(); if (p !== per) { per = p; lengkapi(); keHalaman(bedDari(aktif) || nyata()[0]); gambar(); } else if (w !== lebar) { lebar = w; L.forEach(tandai); } });
       pantau.observe(papan);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (el && !S.terkunci) L.forEach(tandai); });
     },
-    keluar() { if (pantau) pantau.disconnect(); L.forEach(o => { clearTimeout(o.tT); o.ta.value = ''; o.sorot.textContent = ''; }); L = []; maya = []; el = null; if (S.terkunci) { jejak.clear(); gulirIngat.clear(); } },
+    keluar() { if (pantau) pantau.disconnect(); L.forEach(o => { clearTimeout(o.tT); o.ta.value = ''; o.sorot.textContent = ''; }); L = []; el = null; if (S.terkunci) { jejak.clear(); gulirIngat.clear(); } },
     // komputer: pindah halaman tiga-tiga lewat rel kiri
     rel() {
       if (per === 1 || S.terkunci) return null;
-      const n = Math.max(Math.ceil(nyata().length / per), hal + 1);
-      return h('div', { class: 'rel-hal', role: 'group', 'aria-label': 'Halaman bed' }, Array.from({ length: n }, (_, i) => h('button', { type: 'button', class: 'rel-h', 'aria-pressed': i === hal ? 'true' : 'false', title: slot().slice(i * per, i * per + per).map(b => b.nama).join(', ') || 'Kosong', onclick: () => { hal = i; penuh = null; gambar(); } }, (i * per + 1) + '–' + (i * per + per))),
+      const n = Math.ceil(nyata().length / per);
+      return h('div', { class: 'rel-hal', role: 'group', 'aria-label': 'Halaman bed' }, Array.from({ length: n }, (_, i) => h('button', { type: 'button', class: 'rel-h', 'aria-pressed': i === hal ? 'true' : 'false', title: nyata().slice(i * per, i * per + per).map(b => b.nama).join(', '), onclick: () => { hal = i; penuh = null; gambar(); } }, (i * per + 1) + '–' + (i * per + per))),
         h('button', { type: 'button', class: 'rel-h', 'aria-label': 'Lembar baru', title: 'Lembar baru', onclick: tambah }, ikon('sisip', 18)));
     },
     saatSetelan() { L.forEach(o => { const b = bedDari(o.id); if (b && !b.ed && document.activeElement !== o.ta) { const t = teksBed(b); if (o.ta.value !== t) { o.ta.value = t; o.lama = t; segarkan(o); } } }); }

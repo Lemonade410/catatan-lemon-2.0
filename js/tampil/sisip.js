@@ -3,10 +3,10 @@ import { h, isi, ikon, tombol, lembar, lipat } from '../ui.js';
 import { S, simpan } from '../simpan.js';
 import { setelan, tplIsi } from '../setelan.js';
 import { JENIS } from '../data/template.js';
-import { normTeks, clean } from '../mesin/teks.js';
+import { normTeks, clean, jamKini, jamTitik } from '../mesin/teks.js';
 import { ALAT } from './alat-daftar.js';
 
-/* o = { bed, teks(), template(t, ganti), masuk(bag, baris, nama) } */
+/* o = { bed, teks(), ttv(), template(t, ganti), masuk(bag, baris, nama) } */
 export function bukaSisip(o) {
   const b = o.bed, badan = h('div', { class: 'sisip' });
   const D = lembar('Sisip ke ' + b.nama, badan, { bentuk: 'laci', saatTutup: () => simpan() });
@@ -22,11 +22,12 @@ export function bukaSisip(o) {
     const gambar = () => {
       const q = normTeks(cari.value).trim(), cocok = t => !q || q.split(' ').every(w => t.indexOf(w) >= 0);
       const t1 = T.filter(t => cocok(normTeks(t.nama + ' ' + t.ket + ' ' + JENIS[t.jenis]))), a1 = ALAT.filter(a => cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), k1 = q && K ? K.filter(k => cocok(k.cari)).slice(0, 14) : K ? K.filter(k => setelan.sematan.indexOf(k.kode) >= 0) : [];
+      const ttv = cocok('ttv tanda vital jam sekarang'), brsV = h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => { D.tutup('senyap'); o.ttv(); } }, h('span', null, h('b', null, 'TTV jam sekarang'), h('small', null, 'TTV ' + jamTitik(jamKini()) + ' WIB, BP, HR, RR, Temp, SpO2'))));
       isi(kotak, a1.length ? [h('h3', null, 'Alat'), h('ul', { class: 'menu-l menu-l--dua' }, a1.map(brsA))] : null,
         k1.length ? [h('h3', null, q ? 'Kartu' : 'Kartu disematkan'), h('ul', { class: 'menu-l' }, k1.map(k => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => kartu(k) }, ikon(k.jenis === 'obat' ? 'obat' : 'kartu'), h('span', null, h('b', null, k.judul), h('small', null, k.kat))))))] : null,
-        t1.length ? [h('h3', null, 'Template'), h('ul', { class: 'menu-l menu-l--dua' }, t1.map(brsT))] : null,
+        t1.length || ttv ? [h('h3', null, 'Template'), h('ul', { class: 'menu-l menu-l--dua' }, ttv ? brsV : null, t1.map(brsT))] : null,
         !q ? lipat('Ganti seluruh isi catatan', false, h('p', { class: 'ket' }, 'Isi ' + b.nama + ' sekarang diganti; bisa diurungkan.'), h('ul', { class: 'menu-l' }, P.map(t => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => { D.tutup('senyap'); o.template({ nama: t.nama, isi: tplIsi(t.isi) }, true); } }, ikon('catatan'), h('span', null, h('b', null, t.nama), h('small', null, t.ket || 'isi catatan'))))))) : null,
-        !a1.length && !k1.length && !t1.length ? h('p', { class: 'kosong-besar' }, 'Tidak ada yang cocok dengan “' + cari.value.trim() + '”.') : null);
+        !a1.length && !k1.length && !t1.length && !ttv ? h('p', { class: 'kosong-besar' }, 'Tidak ada yang cocok dengan “' + cari.value.trim() + '”.') : null);
     };
     cari.addEventListener('input', gambar);
     isi(badan, cari, kotak);

@@ -1,5 +1,6 @@
-/* Halaman Alat: semua alat hitung, kartu skor, kartu obat, dan tabel guideline. Komputer: daftar di kiri, isi di kanan. */
-import { $, h, isi, ikon, toast, layarHP, tombolBeranda } from '../ui.js';
+/* Halaman Alat: semua alat hitung, kartu skor, kartu obat, dan tabel guideline.
+   Mulai dari daftarnya. Di komputer, alat yang dipilih muncul di kanan daftar, dan garis di antaranya bisa digeser. */
+import { $, h, isi, ikon, toast, layarHP, tombolBeranda, pembatas } from '../ui.js';
 import { S, simpan } from '../simpan.js';
 import { setelan, simpanSetelan, teksBed } from '../setelan.js';
 import { sisipAkhir } from '../mesin/catatan.js';
@@ -9,7 +10,6 @@ import { daftarKartu, isiKartu, segarkanKartu } from './kartu.js';
 import { bisaUlang } from '../awan.js';
 import { ke } from '../rute.js';
 
-let terakhir = 'ttv';
 // Masuk ke catatan bed dari luar halaman CPPT
 export function masukKeBed(b, bag, baris, nama) {
   const lama = { t: b.t, ed: b.ed }, r = sisipAkhir(teksBed(b), bag, baris);
@@ -19,7 +19,7 @@ export function masukKeBed(b, bag, baris, nama) {
 }
 export function buat(arg) {
   const D = S.data, daftar = h('div', { class: 'al-daftar' }), rinci = h('section', { class: 'al-rinci', 'aria-live': 'off' }), cari = h('input', { class: 'in', type: 'search', placeholder: 'Cari skor, obat, alat…', 'aria-label': 'Cari alat dan kartu', autocomplete: 'off', enterkeyhint: 'search' }), kotak = h('div', { class: 'al-isi' }), untuk = h('div', { class: 'al-untuk' });
-  let kini = arg, K = null, gagal = '', memuat = false;
+  let kini = arg, K = null, gagal = '', memuat = false, gulir = 0;
   const bed = () => D.bed.find(b => b.id === D.alat._bed && b.ed) || null;
   const ctx = () => { const b = bed(); return b ? { teks: () => teksBed(b), alat: b.alat, simpan, bed: b.nama, masuk: (bag, baris, nama) => masukKeBed(b, bag, baris, nama) } : { teks: () => '', alat: D.alat, simpan, bed: null, masuk: null }; };
   function gambarUntuk() {
@@ -43,12 +43,19 @@ export function buat(arg) {
     if (kotak.isConnected) gambarDaftar();
   }
   async function buka(arg) {
-    // komputer: tanpa pilihan, kolom kanan langsung berisi alat yang terakhir dibuka
-    const a = arg || (layarHP() ? '' : terakhir);
+    const a = arg || '', dulu = kini, wadah = layarHP() ? $('#isi') : daftar;
+    if (a && !el.dataset.arg) gulir = wadah.scrollTop;   // letak daftar diingat, supaya kembali ke tempat yang sama
     kini = a;
-    el.dataset.arg = arg ? '1' : '';
+    el.dataset.arg = a ? '1' : '';
     gambarDaftar();
-    if (!a) { isi(rinci); return; }
+    const on = $('.al-a[aria-current]', kotak);
+    if (!a) {
+      isi(rinci); wadah.scrollTop = gulir;
+      const asal = dulu && $('.al-a[href="#' + (/^kartu-/.test(dulu) ? '' : 'alat-') + dulu + '"]', kotak);
+      if (asal) asal.focus({ preventScroll: true });
+      return;
+    }
+    if (on && !layarHP()) on.scrollIntoView({ block: 'nearest' });
     const alat = alatById(a);
     let judul = '', badan = null, k = null;
     if (alat) { const m = await alat.muat(); if (kini !== a || S.terkunci) return; judul = alat.nama; badan = m.buat(ctx()); }
@@ -58,18 +65,19 @@ export function buat(arg) {
       k = K && K.find(x => 'kartu-' + x.kode === a);
       if (k) { judul = k.judul; badan = isiKartu(k, ctx()); }
     }
-    if (badan) terakhir = a;
-    else { judul = 'Tidak ditemukan'; badan = h('p', { class: 'kosong-besar' }, 'Alat atau kartu ini tidak ada. ', h('a', { href: '#alat' }, 'Lihat semua')); }
+    if (!badan) { judul = 'Tidak ditemukan'; badan = h('p', { class: 'kosong-besar' }, 'Alat atau kartu ini tidak ada. ', h('a', { href: '#alat' }, 'Lihat semua')); }
     const smt = () => setelan.sematan.indexOf(k.kode) >= 0, sematkan = k ? h('button', { type: 'button', class: 'pil', 'aria-pressed': smt() ? 'true' : 'false', onclick: () => { const i = setelan.sematan.indexOf(k.kode); if (i >= 0) setelan.sematan.splice(i, 1); else setelan.sematan.push(k.kode); simpanSetelan(); sematkan.setAttribute('aria-pressed', smt() ? 'true' : 'false'); isi(sematkan, smt() ? 'Disematkan' : 'Sematkan'); gambarDaftar(); } }, smt() ? 'Disematkan' : 'Sematkan') : null;
     const jd = h('h2', { tabindex: '-1' }, judul);
-    isi(rinci, h('div', { class: 'al-kop' }, h('a', { class: 'tb tb--ikon tb--polos al-balik', href: '#alat', 'aria-label': 'Semua alat' }, ikon('kiri')), jd, sematkan), badan);
+    isi(rinci, h('div', { class: 'al-kop' }, h('a', { class: 'tb tb--ikon tb--polos al-balik', href: '#alat', 'aria-label': 'Semua alat' }, ikon('kiri')), jd, sematkan, h('a', { class: 'tb tb--ikon tb--polos al-tutup', href: '#alat', 'aria-label': 'Tutup ' + judul, title: 'Tutup, kembali ke daftar' }, ikon('tutup'))), badan);
     rinci.scrollTop = 0;
     if (layarHP()) { scrollTo(0, 0); $('#isi').scrollTop = 0; }
     if (arg) jd.focus({ preventScroll: true });
   }
   cari.addEventListener('input', gambarDaftar);
   isi(daftar, untuk, h('div', { class: 'al-cari' }, cari), kotak);
-  const el = h('section', { class: 'hl hl--tinta al' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Alat')), h('div', { class: 'al-badan' }, daftar, rinci));
+  const wadahAl = h('div', { class: 'al-badan' }, daftar);
+  wadahAl.append(pembatas(wadahAl, 'alat', { awal: 0.34, kiri: 210, kanan: 360, label: 'Lebar daftar alat' }), rinci);
+  const el = h('section', { class: 'hl hl--tinta al' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Alat')), wadahAl);
   return {
     el, arahkan: buka,
     masuk() { gambarUntuk(); buka(arg); daftarKartu().then(x => { K = x; if (kotak.isConnected) { gambarDaftar(); } }, () => { gagal = 'Kartu tidak termuat. Periksa internet, lalu buka lagi.'; if (kotak.isConnected) gambarDaftar(); }); }

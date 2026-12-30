@@ -3,8 +3,8 @@
 import { uid, clean } from './mesin/teks.js';
 
 const AWAL = 'lemon2.';
-export const K = { data: AWAL + 'data', setelan: AWAL + 'setelan', dasar: AWAL + 'dasar', edukasi: AWAL + 'edukasi', kartu: AWAL + 'kartu', draf: AWAL + 'draf' };
-export const UMUR_DATA = 12 * 60 * 60 * 1000, DIAM = 15 * 60 * 1000, MAKS_BED = 20, MAKS_BAYI = 12, MAKS_TUGAS = 200;
+export const K = { data: AWAL + 'data', setelan: AWAL + 'setelan', tata: AWAL + 'tata', dasar: AWAL + 'dasar', edukasi: AWAL + 'edukasi', kartu: AWAL + 'kartu', draf: AWAL + 'draf' };
+export const UMUR_DATA = 12 * 60 * 60 * 1000, DIAM = 15 * 60 * 1000, MAKS_BED = 21, MAKS_BAYI = 12, MAKS_TUGAS = 200;
 
 // localStorage bisa tidak tersedia (mode privat, bingkai terbatas): semuanya tetap jalan di memori
 const memori = new Map();
@@ -58,7 +58,7 @@ function rapikan(x, bayiBaru) {
   if (!d.bed.length) d.bed = [bedBaru('Bed 1')];
   d.seq = Math.max(+x.seq || 0, d.bed.length);
   d.aktif = d.bed.some(b => b.id === x.aktif) ? x.aktif : d.bed[0].id;
-  if (bayiBaru && Array.isArray(x.bayi)) d.bayi = x.bayi.filter(b => b && b.id).slice(0, MAKS_BAYI).map(b => { const s = bayiBaru(String(b.id)), o = Object.assign({}, s, b); o.lahir = Object.assign({}, s.lahir, objek(b.lahir)); o.pf = objek(b.pf); if (!Array.isArray(o.dw) || o.dw.length !== 5) o.dw = s.dw; if (!Array.isArray(o.ter)) o.ter = s.ter; return o; });
+  if (bayiBaru && Array.isArray(x.bayi)) d.bayi = x.bayi.filter(b => b && b.id).slice(0, MAKS_BAYI).map(b => { const s = bayiBaru(String(b.id)), o = Object.assign({}, s, b); o.lahir = Object.assign({}, s.lahir, objek(b.lahir)); o.pf = objek(b.pf); if (!Array.isArray(o.dw) || o.dw.length !== 5) o.dw = s.dw; if (!Array.isArray(o.ter)) o.ter = s.ter; if (!('darah' in b) && o.lahir.ketuban === 3) { o.lahir.ketuban = 0; o.darah = true; } return o; });   // dari versi lama: "bercampur darah" dulu pilihan keempat, sekarang tambahan
   d.bayiAktif = d.bayi.some(b => b.id === x.bayiAktif) ? x.bayiAktif : d.bayi[0] ? d.bayi[0].id : null;
   d.tugas = Array.isArray(x.tugas) ? x.tugas.filter(t => t && clean(t.isi)).slice(-MAKS_TUGAS).map(t => ({ id: String(t.id || uid('t')), isi: teks(t.isi, 1000), selesai: +t.selesai || 0, jam: /^\d{2}:\d{2}$/.test(t.jam || '') ? t.jam : '', dibuat: +t.dibuat || Date.now() })) : [];
   d.edu = Array.isArray(x.edu) ? x.edu.filter(e => typeof e === 'string').slice(0, 25) : [];
@@ -68,7 +68,11 @@ function rapikan(x, bayiBaru) {
 export const berisi = d => !!d && (d.bed.some(b => b.ed || b.lab.length || b.poli.length) || d.bayi.some(b => b.ed) || d.tugas.length > 0);
 
 /* ---------- Buka, simpan, kunci ---------- */
-let kunci = null, data = null, terakhir = null, editT = 0, antre = Promise.resolve(true), tS = 0;
+let kunci = null, data = null, terakhir = null, isiAkhir = '', editT = 0, antre = Promise.resolve(true), tS = 0;
+// Yang dihitung sebagai isian. Bed yang sedang dipegang dan lembar yang masih kosong bukan isian, jadi tidak memundurkan 12 jam
+const isian = d => JSON.stringify([d.bed.filter(b => b.ed || b.lab.length || b.poli.length || Object.keys(b.alat).length || !/^Bed \d+$/.test(b.nama)), d.bayi, d.tugas, d.edu, d.alat]);
+// Melengkapi lembar kosong tidak perlu disimpan; ikut tersimpan nanti bersama perubahan berikutnya
+export function diam(fn) { const bersih = !!data && !tS && JSON.stringify(data) === terakhir; fn(); if (bersih) terakhir = JSON.stringify(data); }
 export const S = { get data() { return data; }, mode: 'biasa', get terkunci() { return !data; } };
 const berkas = () => { const b = laci.baca(K.data); return b && b.v === 1 && typeof b.iv === 'string' && typeof b.ct === 'string' ? b : null; };
 export function buangKedaluwarsa() { const b = laci.baca(K.data); if (b && typeof b.t === 'number' && Date.now() - b.t > UMUR_DATA) { laci.hapus(K.data); return true; } return false; }
@@ -83,7 +87,7 @@ export async function bukaKunci(pw, bayiBaru) {
   const b = berkas();
   let isi = null;
   if (b) { try { isi = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, r.kunci, unb64(b.ct)))); } catch (e) { return 'rusak'; } }
-  kunci = r.kunci; S.mode = r.mode; data = rapikan(isi, bayiBaru); editT = b ? b.t : Date.now(); terakhir = JSON.stringify(data);
+  kunci = r.kunci; S.mode = r.mode; data = rapikan(isi, bayiBaru); editT = b ? b.t : Date.now(); terakhir = JSON.stringify(data); isiAkhir = isian(data);
   return 'ok';
 }
 export const buangRusak = () => laci.hapus(K.data);
@@ -95,8 +99,10 @@ function simpanKini() {
   clearTimeout(tS); tS = 0;
   if (!data || !kunci) return antre;
   const json = JSON.stringify(data);
-  if (json === terakhir) return antre;   // hanya perubahan isi yang memperpanjang 12 jam
-  terakhir = json; editT = Date.now();
+  if (json === terakhir) return antre;
+  const s = isian(data);
+  if (s !== isiAkhir) editT = Date.now();   // hanya perubahan isi yang memperpanjang 12 jam
+  terakhir = json; isiAkhir = s;
   const k = kunci, f = berisi(data), t = editT;
   antre = antre.then(() => tulis(k, json, f, t)).then(() => true, () => false);
   return antre;
@@ -108,7 +114,7 @@ export const terakhirEdit = () => editT;
 export function kunciLagi(buang) {
   if (!data) return;
   if (!buang) simpanKini(); else clearTimeout(tS);
-  tS = 0; kunci = null; data = null; terakhir = null;
+  tS = 0; kunci = null; data = null; terakhir = null; isiAkhir = '';
 }
-export function hapusSemua() { clearTimeout(tS); tS = 0; laci.hapus(K.data); if (data) { const s = data; data = dataBaru(); data.alat = {}; terakhir = JSON.stringify(data); return s; } return null; }
+export function hapusSemua() { clearTimeout(tS); tS = 0; laci.hapus(K.data); if (data) { const s = data; data = dataBaru(); data.alat = {}; terakhir = JSON.stringify(data); isiAkhir = isian(data); return s; } return null; }
 export const pulihkan = d => { data = d; simpan(); };

@@ -1,5 +1,5 @@
 /* Beranda: langit menurut jam, irisan lemon yang berjalan dari mulai sampai selesai jaga, dan laci map berisi menu.
-   HP: map bertumpuk dari atas ke bawah. Komputer: map sama tinggi di dalam laci, hanya tab-nya yang menonjol; yang disorot naik. */
+   HP: map bertumpuk dari atas ke bawah. Komputer: map sama tinggi di tepi bawah layar, hanya tab-nya yang menonjol; yang disorot naik. */
 import { h, isi, ikon, gerakTenang } from '../ui.js';
 import { S, infoTersimpan, UMUR_DATA } from '../simpan.js';
 import { setelan, simpanSetelan } from '../setelan.js';
@@ -36,7 +36,7 @@ function busur(p) {
 export function buat() {
   let tJ = 0;
   const judul = h('h1', { class: 'br-salam' }), jam = h('p', { class: 'br-jam' }), tgl = h('p', { class: 'br-tgl' }), jaga = h('p', { class: 'br-jaga' }), langit = h('div', { class: 'br-langit' }), lintas = h('div', { class: 'br-lintas' }), kelopak = h('div', { class: 'br-kelopak', 'aria-hidden': 'true' });
-  const alat = h('div', { class: 'br-alat' }), lacian = h('ul', { class: 'laci-map' }), info = h('p', { class: 'br-info' }, h('span'));
+  const alat = h('div', { class: 'br-alat' }), lacian = h('ul', { class: 'laci-map' }), kabar = [h('p', { class: 'br-kabar br-kabar--pc' }), h('p', { class: 'br-kabar br-kabar--hp' })];
   const matahari = h('div', { class: 'br-lemon' }, gambar('0 0 48 48', 'lemon', '<circle cx="24" cy="24" r="22" class="lm-kulit"/><circle cx="24" cy="24" r="18.500" class="lm-putih"/>' + Array.from({ length: 8 }, (_, i) => '<path class="lm-isi" transform="rotate(' + i * 45 + ' 24 24)" d="M24 21.200 L18.600 9.600 Q24 5.700 29.400 9.600 Z"/>').join('')));
 
   function waktu() {
@@ -68,13 +68,16 @@ export function buat() {
       gerakTenang() ? null : h('button', { type: 'button', class: 'br-tb', 'aria-pressed': setelan.kelopak ? 'true' : 'false', title: 'Kelopak sakura', 'aria-label': 'Kelopak sakura jatuh', onclick: e => { setelan.kelopak = !setelan.kelopak; simpanSetelan(); gambarKelopak(); e.currentTarget.setAttribute('aria-pressed', setelan.kelopak ? 'true' : 'false'); } }, gambar('0 0 24 24', 'ikon ikon--isi', '<g transform="translate(12 13.500) scale(.78)">' + [0, 72, 144, 216, 288].map(a => '<path transform="rotate(' + a + ')" d="M0 -1.500C-4.600 -4 -5.200 -9.500 -1.900 -12.600L0 -10.900L1.900 -12.600C5.200 -9.500 4.600 -4 0 -1.500Z"/>').join('') + '</g>')),
       h('a', { class: 'br-tb', href: '#atur', 'aria-label': 'Atur', title: 'Atur' }, ikon('atur')),
       buka ? h('button', { type: 'button', class: 'br-tb', 'aria-label': 'Kunci sekarang', title: 'Kunci sekarang', onclick: () => kunci('') }, ikon('kunci')) : null);
-    info.firstChild.textContent = buka ? 'Terbuka di perangkat ini. Terkunci sendiri setelah 15 menit tidak dipakai.' : tersimpan && tersimpan.isi ? 'Ada catatan tersimpan. Terhapus sendiri pukul ' + jamHapus(tersimpan.t) + '.' : 'Terkunci. Password diminta setelah memilih menu.';
+    // Hanya kalau ada yang perlu diketahui. Komputer: di sebelah tombol kiri atas; HP: di bawah jam jaga
+    const k = buka ? 'Terkunci sendiri setelah 15 menit tidak dipakai' : tersimpan && tersimpan.isi ? 'Ada catatan tersimpan, terhapus pukul ' + jamHapus(tersimpan.t) : '';
+    kabar.forEach(x => { x.textContent = k; x.hidden = !k; });
+    alat.append(kabar[0]);
   }
   const el = h('section', { class: 'br' }, langit,
     gambar('0 0 400 90', 'br-awan', awan(4, 34, .9, .95) + awan(112, 52, .7, .8) + awan(228, 26, 1.05, .9) + awan(330, 54, .8, .85)),
     gambar('0 0 232 100', 'br-ranting', RANTING), kelopak,
-    h('div', { class: 'br-kiri' }, lintas, h('div', { class: 'br-kop' }, judul, jam, alat, h('div', { class: 'br-teks' }, tgl, jaga))),
-    h('nav', { class: 'br-laci', 'aria-label': 'Menu' }, lacian, info));
+    h('div', { class: 'br-kiri' }, lintas, h('div', { class: 'br-kop' }, judul, jam, alat, h('div', { class: 'br-teks' }, tgl, jaga, kabar[1]))),
+    h('nav', { class: 'br-laci', 'aria-label': 'Menu' }, lacian));
   waktu(); gambarKelopak(); gambarMenu();
   return { el, masuk() { tJ = setInterval(waktu, 20000); }, keluar() { clearInterval(tJ); }, saatSetelan() { gambarMenu(); gambarKelopak(); } };
 }

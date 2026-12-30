@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Catatan Lemon 2.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<!-- Halaman ini hanya boleh menghubungi dirinya sendiri dan Google Docs (materi edukasi), jadi catatan pasien tidak punya jalan keluar -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFE25A" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#29250E" media="(prefers-color-scheme: dark)">
+<meta name="application-name" content="Catatan Lemon 2.0">
+<meta name="apple-mobile-web-app-title" content="Lemon 2.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/ikon.svg" type="image/svg+xml">
+<link rel="icon" href="ikon/ikon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+<link rel="preload" href="fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mplus-rounded-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script src="js/tema.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="lewati" href="#isi" id="lewati">Langsung ke isi</a>
+<div class="app" id="app">
+  <nav class="rel" id="rel" aria-label="Menu utama" hidden></nav>
+  <main class="isi" id="isi" tabindex="-1">
+    <noscript><p class="tanpa-js">Aplikasi ini butuh JavaScript. Nyalakan JavaScript di peramban, lalu muat ulang.</p></noscript>
+  </main>
+</div>
+<div id="toast" class="toast-tempat" role="status" aria-live="polite"></div>
+</body>
+</html>

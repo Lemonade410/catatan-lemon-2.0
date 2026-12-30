@@ -1,0 +1,35 @@
+/* Doc "Database Skor Klinis IGD" (markdown) -> kartu skor, kartu obat, tabel guideline, dan glosarium.
+   Dipakai untuk salinan bawaan (data/kartu.json) dan untuk memuat ulang dari Doc. */
+const polos = t => { let s = String(t); for (let i = 0; i < 3; i++) s = s.replace(/\\([\\*_\-<>|~#+.!\[\](){}`=&^$])/g, '$1'); return s; };
+const daftar = s => (s || '').split('\n').filter(l => /^\s*[-*] +\S/.test(l)).map(l => polos(l.replace(/^\s*[-*] +/, '')).trim());
+const tabel = s => (s || '').split('\n').filter(l => /^\s*\|/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => polos(x.trim()).replace(/\*\*/g, '').trim())).filter(r => r.some(x => x && !/^:?-+:?$/.test(x)));
+// Tiap baris teks WA dipisah baris kosong; baris berisi dua spasi = baris kosong yang disengaja
+function teksWA(s) {
+  const out = [];
+  (s || '').split('\n').forEach(l => { if (l.trim()) out.push(polos(l.trim())); else if (l === '  ' && out.length && out[out.length - 1]) out.push(''); });
+  while (out.length && !out[out.length - 1]) out.pop();
+  return out.join('\n');
+}
+export function bacaKartu(md) {
+  const out = { skor: [], obat: [], tabel: [], istilah: [], konversi: [], tautan: [] };
+  const P = String(md || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/^## +(?:\*\*)?(.+?)(?:\*\*)?\s*$/m);
+  let bagian = 'skor';
+  for (let i = 1; i < P.length; i += 2) {
+    const judul = polos(P[i]).trim(), isi = P[i + 1] || '';
+    if (/^glosarium/i.test(judul)) { out.istilah = tabel(isi).slice(1).filter(r => r.length > 1 && r[0]).map(r => [r[0], r[1]]); continue; }
+    if (/^konversi/i.test(judul)) { out.konversi = daftar(isi); continue; }
+    if (/^obat emergensi, penopang/i.test(judul)) { bagian = 'obat'; continue; }
+    if (/tautan resmi/i.test(judul)) { out.tautan = isi.split('\n').map(l => /^\s*(?:[-*] +)?\[(.+?)\]\((https:\/\/\S+?)\)\s*$/.exec(l)).filter(Boolean).map(m => [polos(m[1]), m[2]]); continue; }
+    const m = /^\s*Kode: *(?:\*\*)?([a-z0-9-]+)(?:\*\*)?\. *(.*)$/m.exec(isi);
+    if (!m) continue;
+    const S = {}, Q = isi.split(/^### +(?:\*\*)?(.+?)(?:\*\*)?\s*$/m);
+    for (let j = 1; j < Q.length; j += 2) S[Q[j].trim().toLowerCase()] = Q[j + 1] || '';
+    const info = polos(m[2]), sumber = daftar(S.sumber);
+    if (/^gl-/.test(m[1])) { out.tabel.push({ kode: m[1], judul, acuan: info.replace(/^Acuan: */, '').replace(/\.\s*$/, ''), baris: tabel(Q[0]).slice(1), sumber }); continue; }
+    const k = /Kategori: *(.+?)(?:\. *Singkatan: *(.+?))?\.?\s*$/.exec(info) || [];
+    const wa = teksWA(S['teks siap kirim wa']);
+    if (!wa) continue;
+    out[bagian].push({ kode: m[1], judul, kat: k[1] || '', singkatan: (k[2] || '').replace(/\.$/, ''), wa, ket: daftar(S.keterbatasan || S.catatan), sumber });
+  }
+  return out;
+}

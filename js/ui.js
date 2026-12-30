@@ -85,16 +85,9 @@ export function ikon(nama, uk) {
   return s;
 }
 
-// Irisan lemon: lambang aplikasi
-export function lemon() {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  s.setAttribute('viewBox', '0 0 48 48'); s.setAttribute('class', 'lemon'); s.setAttribute('aria-hidden', 'true');
-  let d = '<circle cx="24" cy="24" r="22" class="lm-kulit"/><circle cx="24" cy="24" r="18.5" class="lm-putih"/>';
-  for (let i = 0; i < 8; i++) d += '<path class="lm-isi" transform="rotate(' + i * 45 + ' 24 24)" d="M24 21.200 L18.600 9.600 Q24 5.700 29.400 9.600 Z"/>';
-  s.innerHTML = d;
-  return s;
-}
-export const tombolBeranda = () => h('a', { class: 'kop-lemon', href: '#beranda', 'aria-label': 'Beranda', title: 'Beranda' }, lemon());
+// Lambang aplikasi: gambar yang sama dengan ikonnya
+export const lambang = () => h('img', { class: 'lambang', src: new URL('../ikon/pensil.svg', import.meta.url).href, alt: '', width: '32', height: '32' });
+export const tombolBeranda = () => h('a', { class: 'kop-lemon', href: '#beranda', 'aria-label': 'Beranda', title: 'Beranda' }, lambang());
 
 /* ---------- Tombol ---------- */
 // tombol('Salin WA', fn, {ikon, kelas, label, judul})

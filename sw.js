@@ -1,28 +1,28 @@
 /* Catatan Lemon 2.0: seluruh berkas aplikasi disimpan di perangkat, supaya terbuka cepat dan tetap jalan tanpa sinyal.
    Catatan pasien tidak pernah lewat sini.
    VERSI dan BERKAS ditulis oleh perkakas/versi.mjs. Jalankan itu setiap sebelum push, kalau tidak perangkat tetap memakai versi lama. */
-const VERSI = '2026-12-30-14a0ba69';
+const VERSI = '2026-12-30-24ee3f00';
 const BERKAS = {
-  "css/app.css": "sha256-DBqwf3va3uDlRnCNXIKAjRYQ8lnZnzrGN06tQXDqnZo=",
+  "css/app.css": "sha256-IoKrb0PKJhUwRitKN4Fs9oRyKp99pEO8Qf+8eQxvHD0=",
   "data/edukasi.json": "sha256-O2kQ6WyBvOyW05U8i5FqneQ0EzilCtquHKbXO2sBlp8=",
   "data/gizi.json": "sha256-IiQ+tO364lIYmoSmtMS5RJvjZNE2TdFS6YwhYZspcz4=",
   "data/kartu.json": "sha256-lqpwvtp/3aPz6XPR22heajuLAe3hHzoz+Ape+egobpo=",
   "fonts/atkinson-next-simbol.woff2": "sha256-KmSgU0tRcALnViUd0QiI05m22Xdy2klWxr3xHs+zTxo=",
   "fonts/atkinson-next.woff2": "sha256-CobygJwC029kyC+wa6uP64P3FI1t6/zB0XNhfY9TfF0=",
   "fonts/mplus-rounded-800.woff2": "sha256-zGhgCnzmEUeSqg4Byw1WMAqF+uIWQHKq87fsmBoLNco=",
-  "ikon/apple-touch-icon.png": "sha256-fZAq1CxuoZulHE7T2uN6l7Go/zRIaTwozv4PQsmZ3rk=",
-  "ikon/ikon-192.png": "sha256-qP4HTFHc0V5Sx+V60uen74Dcc/8m6daJtGiNorCTmLI=",
-  "ikon/ikon-512.png": "sha256-ZmqgJfbLQwnl2c2pyjazlWh6AACKswR/1I4CzEY9AIo=",
-  "ikon/ikon.svg": "sha256-qnKcLOmghojzc2fEWE9N0m2RfHXKbnLBqtGCnOcsjwQ=",
-  "ikon/maskable-192.png": "sha256-Oa8Gi+m9hpfL6TEoY0mMLicuh1RSvYiwn4rB1xm29qY=",
-  "ikon/maskable-512.png": "sha256-HosfyvRE4WTGFXkzRCIhZ5BUdhzDZvMrEVu6QhU8dr0=",
-  "./": "sha256-327e1FIvlZVLJej7kLYUn6j7lwNrb83kuG+xVRNZgxw=",
+  "ikon/pensil-192.png": "sha256-rCEFURWaNRXrigC37McoH/aS+2VIjgnAaAT8/rAEnkg=",
+  "ikon/pensil-512.png": "sha256-gqnsBoAfCFa+NWsgI1lETJwtt4SyPcsu+iL81WMGSZU=",
+  "ikon/pensil-apple.png": "sha256-AAhc9GDKV+FpV+Q6HsQd/1ld9SxW3P9S9mbzzqlwK0A=",
+  "ikon/pensil-penuh-192.png": "sha256-zkzXdDz8nwX2MO9IDHz5p+DB5KZiI/wIDWJEyHEgRFw=",
+  "ikon/pensil-penuh-512.png": "sha256-ei/Ni10H73sIJ/vbjt5ZUxhWvMG0Xnaos60Z3ABUWds=",
+  "ikon/pensil.svg": "sha256-cmABfCaRLwZcRtCcYB/uRduL9cubzS5AdmlUCzieIOQ=",
+  "./": "sha256-TJdvjlxd1mXU+detyS1z+3w4T0rqqD6QT1bRVKrL10E=",
   "js/awan.js": "sha256-ms1VN/fegzEMKJ/XJ0oKE2Wl5jZNgG25oUtbtfNDvjk=",
   "js/data/dosis.js": "sha256-jlfJGJF9Sfa8LYc2Y7EuQzww7UlPxpwz4JPI8U0sj0M=",
   "js/data/isian.js": "sha256-4nRi+XcbQT6bO8q0L0SsMTbHJTQ3w6zH3sHifOTEvhk=",
   "js/data/sumber.js": "sha256-KJOcbNZJvahO3+vScMMQUU2thJJLgLC7wEdUPqkIM8Y=",
   "js/data/template.js": "sha256-Q3icoxMYr95HsaHYKoOOB2PgK2xqYwdqazNU7eHjPMw=",
-  "js/main.js": "sha256-Sd3xCf7cKWoFOy524Z62yTAEAV36FzvGHS/QFym9ha0=",
+  "js/main.js": "sha256-F0zbRzktuKm3mwVAIUBq1jbQiGCCmYziRNFB9M/cfVs=",
   "js/mesin/alergi.js": "sha256-GlHZ6DKWD42+6mQgTz7z0o/wesB+Xq06tZPCcn1jzrw=",
   "js/mesin/bayi.js": "sha256-fBVArGwMoI0pQHLiJuZZKEbzGgVODB/q7/4KuL8FSpA=",
   "js/mesin/cairan.js": "sha256-10ke/z8eDu3glxPGwpLEbhnMg9/34lq+KEe1igWFlKk=",
@@ -53,20 +53,20 @@ const BERKAS = {
   "js/tampil/alat-dasar.js": "sha256-lLWjOtoSIyINxLfHFbHuHRDTTUY8oTbelXnl8qG6dMs=",
   "js/tampil/alat-pakai.js": "sha256-BTFg0ccMpZE/oBLbyI5DYmMWgpfinugNm82ZaADYrQY=",
   "js/tampil/alat.js": "sha256-10ltYfELPFAec4ACarrI68WBnzvXkJomhYD5x5v/aKo=",
-  "js/tampil/atur.js": "sha256-Dxoy36D2hQXEQLW402+hgF4iJHLcSdLiStrBDr/04iI=",
+  "js/tampil/atur.js": "sha256-kwgz1WuZPqy1O81P1vQfEq7DA3AEQKoIm6eJm9Q0f5M=",
   "js/tampil/bayi.js": "sha256-W8RH2PK3MHNAjhaSOw1DNVq+Q1kPNYzquu8ODmqMNgw=",
-  "js/tampil/beranda.js": "sha256-gYlulWHjfGARrf0dARHZmfb0kQn82f/hF583+cBKTT4=",
-  "js/tampil/cppt.js": "sha256-nqTJz9s12xTrfTV7fgr2wlU/70UmR4nGu6xR+ASUAQI=",
+  "js/tampil/beranda.js": "sha256-fNDmxOw+SkRAqcPe3BiUOxMi1unhGPA03FLTbTrzr+0=",
+  "js/tampil/cppt.js": "sha256-95e3yffUWipd4VsbbQm5HBZG8GSQBMcGbJ9tmiVS/Nk=",
   "js/tampil/edukasi.js": "sha256-aq9YXZkV0oJNAzjSX7wPjXu/EaPyYFXMGYXRUm94nT4=",
   "js/tampil/kartu.js": "sha256-+bgbr0hDu0vccuQ+TLclizPAsdKM7l/UstYUmELUnd0=",
   "js/tampil/operan.js": "sha256-M2+DF/YFZMe31iSrgGCJNm9kiB3jxSVqkRabmWi1QRI=",
   "js/tampil/sisip.js": "sha256-Mh1QcFkjX8/SVHuVsCAvU5hX1xHDZYaQqQnjg8GhheE=",
   "js/tampil/tugas.js": "sha256-Ta/nC3LFHvE1vylhq1XXZvVMJ/yZrg/0HwkDWsWfn3E=",
   "js/tema.js": "sha256-lPgxjR5uFWQkWQuTPiRdxPNXK9fX67wPVDPDwAcsSeI=",
-  "js/ui.js": "sha256-4c0vU2/tDseKNQ3aAEXwnGuRl4SnwUJoWLppUSTf93Q=",
+  "js/ui.js": "sha256-IAOfNy0LQI79XT+I4kbz5uYDL7HXObPIT2rNZvk3p98=",
   "js/versi.js": "sha256-5RJ+vb/g2jPGfj4pPxmnkyfOwOT+oKIyZO0PTUaB9N4=",
   "lib/qrcode.js": "sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=",
-  "manifest.webmanifest": "sha256-P0i2wVunsX1XNzOH/TGkSt9PYCx2se9Ik3QYkBqgZ/A="
+  "manifest.webmanifest": "sha256-K4ZLbBDu5kebekH0zCuVgQTugd7aqd20ZHK5sdxieZA="
 };
 
 /* Simpanan dipakai bersama semua aplikasi di alamat github.io yang sama, jadi yang disentuh hanya yang berawalan ini */

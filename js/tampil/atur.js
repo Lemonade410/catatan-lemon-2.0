@@ -75,7 +75,7 @@ export function buat() {
       bagian('pintasan', 'Pintasan papan ketik', null, h('dl', { class: 'tabel-gl' }, [['Ctrl + Enter', 'Salin konsul WA'], ['Ctrl + Shift + Enter', 'Salin SOAP'], ['Alt + panah bawah atau atas', 'Isian kosong berikutnya atau sebelumnya'], ['Ctrl + Z, Ctrl + Shift + Z', 'Urungkan, ulangi'], ['riw. poli lalu Enter', 'Kerangka riwayat poli']].map(x => h('div', null, h('dt', null, x[0]), h('dd', null, x[1]))))));
     gambarTpl(); kabar();
   }
-  const el = h('section', { class: 'hl hl--lemon atr' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Atur')), isiEl);
+  const el = h('section', { class: 'hl hl--pudar atr' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Atur')), isiEl);
   gambar();
   return { el, masuk() { lepas = saatAwan(kabar); }, keluar() { if (lepas) lepas(); },
     // pengaturan baru datang dari akun: digambar ulang, kecuali sedang ada yang diketik di halaman ini

@@ -8,7 +8,6 @@ import * as C from '../mesin/catatan.js';
 import { labSatukan, labSerialTeks, labCuplik } from '../mesin/lab.js';
 import { bukaSisip } from './sisip.js';
 
-const APA = { S: 'S', O: 'O', A: 'dengan (A)', P: 'P', plan: 'plan' };
 let el = null, papan = null, tab = null, apung = null, L = [], maya = [], hal = 0, penuh = null, per = 1, aktif = null, pantau = null;
 const jejak = new Map(), gulirIngat = new Map();   // langkah urung per bed; letak gulir per bed
 
@@ -118,30 +117,9 @@ function lukis(o) {
   for (let i = a; i < K.length - z; i++) f.append(barisEl(B[i]));
   s.insertBefore(f, s.children[a] || null);
   o.kunci = K;
-  o.judul = B.map((x, i) => (x.j === 'u' ? { i, s: x.s } : null)).filter(Boolean);
-}
-// Penanda bagian di tepi kertas: S, O, dengan, P, plan. Ketuk untuk melompat
-function bendera(o) {
-  const J = o.judul.filter((x, i, a) => a.findIndex(y => y.s === x.s) === i), sig = J.map(x => x.s).join();
-  if (o.bendera._s !== sig) {
-    o.bendera._s = sig;
-    isi(o.bendera, J.length > 1 ? J.map(x => h('button', { type: 'button', class: 'bd bd--' + x.s, 'data-s': x.s, 'aria-label': 'Ke bagian ' + APA[x.s], title: 'Ke bagian ' + APA[x.s], onclick: () => lompat(o, x.s) }, x.s)) : null);
-  }
-  posisi(o);
 }
 const barisKe = (o, i) => o.sorot.children[i];
 const baris1 = o => parseFloat(getComputedStyle(o.sorot).lineHeight) || 25;
-function lompat(o, s) {
-  const x = o.judul.find(q => q.s === s), d = x && barisKe(o, x.i);
-  if (!d) return;
-  o.gulir.scrollTo({ top: Math.max(0, d.offsetTop - 6), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-}
-function posisi(o) {
-  const y = o.gulir.scrollTop + Math.min(130, o.gulir.clientHeight * 0.28);
-  let kini = '';
-  o.judul.forEach(x => { const d = barisKe(o, x.i); if (d && d.offsetTop <= y) kini = x.s; });
-  $$('.bd', o.bendera).forEach(b => { if (b.dataset.s === kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-}
 // Tanda "!" di atas bagian yang bisa dirapikan
 function tandai(o) {
   clearTimeout(o.tT);
@@ -157,14 +135,11 @@ function tandai(o) {
     o.tanda.append(t);
   });
 }
-function segarkan(o) { lukis(o); bendera(o); tandai(o); alatSegar(o); }
+function segarkan(o) { lukis(o); tandai(o); alatSegar(o); }
 function alatSegar(o) {
   const b = bedDari(o.id), J = jejakDari(o.id), t = o.ta.value;
   if (!b) return;
   o.bUndo.disabled = J.i <= 0; o.bRedo.disabled = J.i >= J.a.length - 1;
-  const n = C.kosong(t).length;
-  o.nKosong.textContent = n ? n + ' kosong' : 'terisi';
-  o.gKosong.classList.toggle('kosong-nol', !n);
   const s = sidik(t), wa = b.wa && b.wa.s === s, sp = b.soap && b.soap.s === s;
   [o.bWa, apung && o === kini() ? apung.wa : null].forEach(x => { if (x) { x.classList.toggle('sudah', !!wa); x.lastChild.textContent = wa ? 'WA ' + b.wa.j : 'Salin WA'; x.title = wa ? 'Sudah disalin pukul ' + b.wa.j + ' dan belum berubah' : 'Salin konsul WA'; } });
   [o.bSoap, apung && o === kini() ? apung.soap : null].forEach(x => { if (x) { x.classList.toggle('sudah', !!sp); x.title = sp ? 'Sudah disalin pukul ' + b.soap.j + ' dan belum berubah' : 'Salin SOAP polos untuk EMR'; } });
@@ -223,7 +198,7 @@ function diketik(o, e) {
   if (emr) b.tp = emr;
   o.lama = t;
   tutupToast();
-  lukis(o); bendera(o);
+  lukis(o);
   o.tanda.textContent = '';
   clearTimeout(o.tT); o.tT = setTimeout(() => tandai(o), 350);
   catat(o, tempel ? 'tempel' : 'ketik');
@@ -362,35 +337,32 @@ function salinBed(o, soap) {
   if (!clean(x)) { toast('Belum ada isi untuk disalin'); return; }
   salin(x).then(ok => {
     if (!ok || S.terkunci) return;
-    const n = C.kosong(t).length;
+    const n = C.kosong(t).length > 0;
     if (!isMaya(b)) { b[soap ? 'soap' : 'wa'] = { s: sidik(t), j: jamTitik(jamKini()) }; simpan(); }
     alatSegar(o);
-    toast((soap ? 'SOAP ' : 'Konsul WA ') + b.nama + ' tersalin' + (n ? ', masih ada ' + n + ' isian kosong' : ''), n ? { aksi: { label: 'Lihat', fn: () => keKosong(o, 1) } } : null);
+    toast((soap ? 'SOAP ' : 'Konsul WA ') + b.nama + ' tersalin' + (n ? ', masih ada isian kosong' : ''), n ? { aksi: { label: 'Lihat', fn: () => keKosong(o, 1) } } : null);
   });
 }
 
 /* ---------- Lembar per bed ---------- */
 function lembarBed(b) {
-  const o = { id: b.id, lama: '', pilih: null, tT: 0, saran: [], kunci: null, judul: [] };
+  const o = { id: b.id, lama: '', pilih: null, tT: 0, saran: [], kunci: null };
   o.ta = h('textarea', { class: 'ketikan', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', 'aria-label': 'Catatan ' + b.nama });
   o.sorot = h('div', { class: 'sorot', 'aria-hidden': 'true' });
   o.tanda = h('div', { class: 'tanda' });
   o.gulir = h('div', { class: 'gulir' }, h('div', { class: 'kertas' }, o.sorot, o.ta, o.tanda));
-  o.bendera = h('div', { class: 'bendera', role: 'group', 'aria-label': 'Lompat ke bagian' });
   o.bahaya = h('div', { class: 'bahaya', role: 'alert', hidden: true });
   o.bWa = tombol('Salin WA', () => salinBed(o, false), { ikon: 'salin', kelas: 'tb--utama tb--wa' });
   o.bSoap = tombol('SOAP', () => salinBed(o, true), { kelas: 'tb--garis' });
   o.bUndo = tombol('', () => langkah(o, -1), { ikon: 'undo', judul: 'Urungkan', kelas: 'tb--polos' });
   o.bRedo = tombol('', () => langkah(o, 1), { ikon: 'redo', judul: 'Ulangi', kelas: 'tb--polos' });
-  o.nKosong = h('span', { class: 'kosong-n' });
-  o.gKosong = h('div', { class: 'kosong', role: 'group', 'aria-label': 'Isian kosong' }, tombol('', () => keKosong(o, -1), { ikon: 'kiri', judul: 'Isian kosong sebelumnya', kelas: 'tb--polos' }), o.nKosong, tombol('', () => keKosong(o, 1), { ikon: 'kanan', judul: 'Isian kosong berikutnya', kelas: 'tb--polos' }));
   o.nama = h('button', { type: 'button', class: 'lbr-nama', title: 'Ganti nama, pakai nomor bed', onclick: () => gantiNama(o) }, h('span', null, b.nama), ikon('pena', 15));
   o.bPenuh = tombol('', () => { penuh = penuh === o.id ? null : o.id; susun(); }, { ikon: 'lebar', judul: 'Perbesar', kelas: 'tb--polos lbr-penuh' });
   o.kop = h('div', { class: 'lbr-kop' }, o.nama, h('span', { class: 'lbr-renggang' }), o.bPenuh, o.bSoap, o.bWa, tombol('', () => menuBed(o), { ikon: 'lagi', judul: 'Menu ' + b.nama, kelas: 'tb--polos' }));
-  o.alat = h('div', { class: 'lbr-alat', role: 'toolbar', 'aria-label': 'Alat catatan' }, o.bUndo, o.bRedo, o.gKosong,
+  o.alat = h('div', { class: 'lbr-alat', role: 'toolbar', 'aria-label': 'Alat catatan' }, o.bUndo, o.bRedo, h('span', { class: 'lbr-renggang' }),
     tombol('TTV', () => { const r = C.sisipTTV(o.ta.value, jamTitik(jamKini())); ubahTeks(o, r.t, { kursor: [r.a, r.z], fokus: true }); }, { ikon: 'detak', judul: 'TTV jam sekarang', kelas: 'tb--polos' }),
     tombol('Sisip', () => sisip(o), { ikon: 'sisip', judul: 'Template dan alat', kelas: 'tb--sisip' }));
-  o.el = h('section', { class: 'lbr', 'aria-label': b.nama }, o.kop, o.alat, o.bahaya, h('div', { class: 'lbr-kertas' }, o.gulir, o.bendera));
+  o.el = h('section', { class: 'lbr', 'aria-label': b.nama }, o.kop, o.alat, o.bahaya, h('div', { class: 'lbr-kertas' }, o.gulir));
   o.segarAlat = tundaan(() => { if (o.ta.isConnected) alatSegar(o); }, 220);
   o.ta.addEventListener('beforeinput', e => { o.pilih = [o.ta.selectionStart, o.ta.selectionEnd]; if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); langkah(o, e.inputType === 'historyUndo' ? -1 : 1); } });
   o.ta.addEventListener('input', e => { diketik(o, e); o.pilih = null; });
@@ -404,7 +376,7 @@ function lembarBed(b) {
     else if (e.key === 'Enter' && c) { e.preventDefault(); salinBed(o, e.shiftKey); }
     else if (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); keKosong(o, e.key === 'ArrowDown' ? 1 : -1); }
   });
-  o.gulir.addEventListener('scroll', () => { gulirIngat.set(o.id, o.gulir.scrollTop); posisi(o); }, { passive: true });
+  o.gulir.addEventListener('scroll', () => { gulirIngat.set(o.id, o.gulir.scrollTop); }, { passive: true });
   return o;
 }
 const kini = () => L.find(o => o.id === aktif) || L[0];

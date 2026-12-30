@@ -1,5 +1,5 @@
 /* Catatan Lemon 2.0. Titik mulai: menu, kunci, dan pergantian halaman. */
-import { $, h, isi, ikon, lemon, toast, tutupToast, lembar, tutupSemuaLembar, layarHP } from './ui.js';
+import { $, h, isi, ikon, lambang, toast, tutupToast, lembar, tutupSemuaLembar, layarHP } from './ui.js';
 import { K, S, laci, bukaKunci, kunciLagi, simpanSegera, buangKedaluwarsa, buangRusak, bisaSandi, DIAM } from './simpan.js';
 import { setelan, saatSetelan, terapkanSetelan, HURUF } from './setelan.js';
 import { bayiBaru } from './mesin/bayi.js';
@@ -31,7 +31,7 @@ function gambarRel() {
   if (S.terkunci) { rel.textContent = ''; return; }
   const belum = S.data.tugas.filter(t => !t.selesai).length, jml = { tugas: belum };
   isi(rel,
-    h('a', { class: 'rel-logo', href: '#beranda', 'aria-label': 'Beranda' }, lemon()),
+    h('a', { class: 'rel-logo', href: '#beranda', 'aria-label': 'Beranda', title: 'Beranda' }, lambang()),
     h('ul', { class: 'rel-menu' }, MENU.map(m => h('li', null, h('a', { href: '#' + m.id, class: 'rel-a rel-a--' + m.warna, 'aria-current': v === m.id ? 'page' : null }, h('span', { class: 'rel-i' }, ikon(m.ikon), jml[m.id] ? h('b', { class: 'lencana', 'aria-label': jml[m.id] + ' belum selesai' }, jml[m.id]) : null), h('span', null, m.pendek || m.nama))))),
     hal && hal.rel ? hal.rel() : null,
     h('div', { class: 'rel-bawah' },
@@ -51,6 +51,7 @@ async function tampil() {
 async function ganti(r, no) {
   if (r.v === 'kartu') r = { v: 'alat', arg: 'kartu-' + r.arg };   // kartu dibuka di halaman Alat
   if (hal && hal.v === r.v && hal.arahkan) { hal.arahkan(r.arg); gambarRel(); return; }
+  if (hal && hal.v === 'beranda' && r.v === 'beranda') { tutupSemuaLembar(); tutupToast(); return; }   // memilih menu saat terkunci: beranda tetap di tempat, password muncul di atasnya
   let m;
   try { m = await MUAT[r.v](); } catch (e) { toast('Halaman tidak termuat. Periksa internet, lalu coba lagi.', { galat: true, aksi: { label: 'Coba lagi', fn: tampil } }); return; }
   if (no !== urut || (r.v !== 'beranda' && S.terkunci)) return;
@@ -97,7 +98,9 @@ function mintaPassword(tujuan) {
     else if (r === 'rusak') salah('Catatan yang tersimpan tidak bisa dibuka. ', h('button', { type: 'button', class: 'taut', onclick: () => { buangRusak(); galat.textContent = 'Catatan lama dihapus. Tekan Buka sekali lagi untuk mulai kosong.'; } }, 'Hapus dan mulai kosong'));
     else salah('Gagal membuka. Coba lagi.');
   });
-  const L = lembar('Buka ' + m.nama, f, { kelas: 'lembar--kunci lembar--' + m.warna, fokus: pw, saatTutup: a => { mintaan = null; if (a !== 'senyap' && S.terkunci && kini().v !== 'beranda') ke('beranda', true); } });
+  const peta = $('.map[href="#' + m.id + '"]');   // map yang dipilih tetap terangkat selama password ditanyakan
+  if (peta) peta.classList.add('map--naik');
+  const L = lembar('Buka ' + m.nama, f, { kelas: 'lembar--kunci lembar--' + m.warna, fokus: pw, saatTutup: a => { mintaan = null; if (peta) peta.classList.remove('map--naik'); if (a !== 'senyap' && S.terkunci && kini().v !== 'beranda') ke('beranda', true); } });
   mintaan = L;
 }
 export function kunci(alasan, buang) {

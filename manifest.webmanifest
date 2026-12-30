@@ -7,17 +7,17 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#BFE3FB",
-  "theme_color": "#FFE25A",
+  "background_color": "#FCE1EA",
+  "theme_color": "#FCE1EA",
   "icons": [
-    { "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "ikon/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "ikon/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "ikon/pensil-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/pensil-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon/pensil-penuh-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "ikon/pensil-penuh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "CPPT", "url": "./#cppt", "icons": [{ "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Tugas jaga", "url": "./#tugas", "icons": [{ "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Alat", "url": "./#alat", "icons": [{ "src": "ikon/ikon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "CPPT", "url": "./#cppt", "icons": [{ "src": "ikon/pensil-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Tugas jaga", "url": "./#tugas", "icons": [{ "src": "ikon/pensil-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Alat", "url": "./#alat", "icons": [{ "src": "ikon/pensil-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

@@ -8,6 +8,7 @@ import { labBaris, labBacaRapi, labJudul, labSaran, labAbn, rapiLab } from './la
 import { RE_OBAT, resepBaris, kecilkan, hurufBesar, rapiKalimat, rapiPoli, letakPoli } from './resep.js';
 import { alergiObat, cekAlergi } from './alergi.js';
 import { rapiSuhu } from './ttv.js';
+import { bbCatatan } from './bb.js';
 
 // Yang bergantung pada pengaturan diisi oleh setelan.js
 export const pakai = {
@@ -350,7 +351,7 @@ const JUDUL_BAGIAN = { A: 'dengan:', S: 'S:', O: 'O:', P: 'P:', plan: 'plan:' };
 const URUT = ['', 'A', 'S', 'O', 'P', 'plan', 'tutup'];
 const letak = (L, a, z) => { const n = L.slice(0, a).join('\n').length + (a ? 1 : 0); return { a: n, z: n + L.slice(a, z).join('\n').length }; };
 // Baris-baris ditaruh di ujung bagian k (bagian dibuat bila belum ada). Kembalian: teks baru dan letak sisipannya
-export function sisipAkhir(t, k, isi) {
+export function sisipAkhir(t, k, isi, rapat) {
   const B = baris(t), L = B.map(x => x.l), ada = B.some(x => x.s === k);
   let at;
   if (ada) {
@@ -358,7 +359,7 @@ export function sisipAkhir(t, k, isi) {
     while (B[at].s !== k) at--;
     while (at > 0 && !B[at].l.trim()) at--;
     at++;
-    const rapatAtas = B[at - 1].j === 'u';
+    const rapatAtas = rapat || B[at - 1].j === 'u';
     L.splice(at, 0, ...(rapatAtas ? [] : ['']), ...isi);
     if (!rapatAtas) at++;
   } else {
@@ -431,7 +432,7 @@ export function bacaPasien(t) {
   B.forEach(x => {
     const l = x.l;
     let m;
-    if ((m = /^\s*(?:bb|berat badan)\s*[:=]?\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:kg)?/i.exec(l))) d.bb = m[1];
+    if ((m = /^\s*(?:bb|berat badan)\s*[:=]?\s*(\d{1,3}[.,]\d{3}|\d{1,5}(?:[.,]\d{1,2})?)\s*(kg|g(?:r(?:am)?)?)?\b/i.exec(l))) d.bb = bbCatatan(m[1], m[2]);
     if ((m = /(?:^|[\s,;])(?:tb|pb|tinggi badan|panjang badan)\s*[:=]?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:cm)?/i.exec(l))) d.tb = m[1];
     if (x.s !== 'O') return;
     if (x.j === 'k' && /^\s*ttv\b/i.test(l)) { const j = /([01]?\d|2[0-3])[.:]([0-5]\d)/.exec(l); baru(j ? j[1] + '.' + j[2] : ''); return; }

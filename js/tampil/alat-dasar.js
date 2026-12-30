@@ -4,6 +4,7 @@ import { h, isi, ikon, tombol, papan, pilihan, medan, hidup, salin, toast } from
 import { bacaPasien } from '../mesin/catatan.js';
 import { umurTeks } from '../mesin/ttv.js';
 import { clean, numv } from '../mesin/teks.js';
+import { cekBB } from '../mesin/bb.js';
 import { SRC } from '../data/sumber.js';
 
 export const teksUmur = m => { if (m == null) return ''; if (m < 1) return Math.round(m * 30.44) + ' hr'; const y = Math.floor(m / 12 + 1e-9), b = Math.round(m - y * 12); return (y ? y + ' th' : '') + (y && b ? ' ' : '') + (b ? b + ' bln' : '') || '0 bln'; };
@@ -42,6 +43,11 @@ export function kolomData(p, D, daftar, o) {
     p.tambah(() => f.classList.toggle('dari-catatan', D.get(k) != null && D.get(k) !== '' && String(D.get(k)) === String(D.auto[k])));
     el.append(f);
   });
+  if (daftar.indexOf('bb') >= 0) {   // BB yang tidak masuk akal untuk usianya: diingatkan, tidak dihalangi
+    const w = h('p', { class: 'cek-bb', 'aria-live': 'polite' });
+    p.tambah(() => { const t = cekBB(D.get('bb'), D.umur, D.get('umur')); if (w.textContent !== t) w.textContent = t; });
+    el.append(w);
+  }
   return el;
 }
 export const ketData = (D, ctx) => (ctx.bed ? (D.terisi ? 'Kolom biru terisi dari catatan ' + ctx.bed + (D.nTtv > 1 ? ', memakai TTV terakhir' + (D.jam ? ' (' + D.jam + ')' : '') : '') + '.' : 'Terisi dari catatan ' + ctx.bed + ' bila datanya ada.') : '');

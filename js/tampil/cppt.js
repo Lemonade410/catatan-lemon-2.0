@@ -384,7 +384,7 @@ function sisip(o) {
       const k = C.kosong(r.t).find(q => q.a >= r.a && q.z <= r.z);
       ubahTeks(o, r.t, { kursor: k ? [k.a, k.z] : [r.z, r.z], pesan: t.nama + ' disisipkan' });
     },
-    masuk: (bag, baris, nama) => { const r = C.sisipAkhir(o.ta.value, bag, baris); ubahTeks(o, r.t, { kursor: [r.z, r.z], pesan: nama + ' masuk ke ' + (bag === 'plan' ? 'plan' : bag) }); }
+    masuk: (bag, baris, nama) => { const r = C.sisipAkhir(o.ta.value, bag, baris, bag === 'P' && baris.length === 1); ubahTeks(o, r.t, { kursor: [r.z, r.z], pesan: nama + ' masuk ke ' + (bag === 'plan' ? 'plan' : bag) }); }
   });
 }
 

@@ -1,4 +1,4 @@
-/* Halaman Alat: semua alat hitung, kartu skor, kartu obat, dan tabel guideline.
+/* Halaman Alat: alat hitung, obat dan dosis, ringkasan guideline, kartu skor, dan kartu obat.
    Mulai dari daftarnya. Di komputer, alat yang dipilih muncul di kanan daftar, dan garis di antaranya bisa digeser. */
 import { $, h, isi, ikon, toast, layarHP, tombolBeranda, pembatas } from '../ui.js';
 import { S, simpan } from '../simpan.js';
@@ -6,20 +6,22 @@ import { setelan, simpanSetelan, teksBed } from '../setelan.js';
 import { sisipAkhir } from '../mesin/catatan.js';
 import { normTeks, tglText } from '../mesin/teks.js';
 import { ALAT, alatById } from './alat-daftar.js';
-import { daftarKartu, isiKartu, segarkanKartu } from './kartu.js';
+import { daftarKartu, isiKartu, segarkanKartu, KEL } from './kartu.js';
 import { bisaUlang } from '../awan.js';
 import { ke } from '../rute.js';
 
 // Masuk ke catatan bed dari luar halaman CPPT
 export function masukKeBed(b, bag, baris, nama) {
-  const lama = { t: b.t, ed: b.ed }, r = sisipAkhir(teksBed(b), bag, baris);
+  const lama = { t: b.t, ed: b.ed }, r = sisipAkhir(teksBed(b), bag, baris, bag === 'P' && baris.length === 1);   // terapi: satu baris per obat, tanpa baris kosong
   b.t = r.t; b.ed = true; b.ubah = Date.now(); simpan();
   toast(nama + ' masuk ke ' + b.nama + ', bagian ' + bag, { aksi: { label: 'Buka catatan', fn: () => { S.data.aktif = b.id; simpan(); ke('cppt'); } } });
   return lama;
 }
+const SARING = [['', 'Semua'], ['hitung', 'Hitung'], ['obat', 'Obat'], ['guideline', 'Guideline'], ['skor', 'Skor']], ALAT_OBAT = ['dosis', 'pompa', 'cairan'];
 export function buat(arg) {
-  const D = S.data, daftar = h('div', { class: 'al-daftar' }), rinci = h('section', { class: 'al-rinci', 'aria-live': 'off' }), cari = h('input', { class: 'in', type: 'search', placeholder: 'Cari skor, obat, alat…', 'aria-label': 'Cari alat dan kartu', autocomplete: 'off', enterkeyhint: 'search' }), kotak = h('div', { class: 'al-isi' }), untuk = h('div', { class: 'al-untuk' });
-  let kini = arg, K = null, gagal = '', memuat = false, gulir = 0;
+  const D = S.data, daftar = h('div', { class: 'al-daftar' }), rinci = h('section', { class: 'al-rinci', 'aria-live': 'off' }), cari = h('input', { class: 'in', type: 'search', placeholder: 'Cari obat, guideline, skor…', 'aria-label': 'Cari obat, guideline, skor, dan alat', autocomplete: 'off', enterkeyhint: 'search' }), kotak = h('div', { class: 'al-isi' }), untuk = h('div', { class: 'al-untuk' });
+  const saring = h('div', { class: 'pils pils--geser al-saring', role: 'group', 'aria-label': 'Tampilkan' }, SARING.map(([id, l]) => { const b = h('button', { type: 'button', class: 'pil pil--kecil', onclick: () => { D.alat._saring = D.alat._saring === id ? '' : id; simpan(); gambarDaftar(); } }, l); b.dataset.k = id; return b; }));
+  let kini = arg, K = null, O = null, gagal = '', memuat = false, gulir = 0;   // K kartu, O obat
   const bed = () => D.bed.find(b => b.id === D.alat._bed && b.ed) || null;
   const ctx = () => { const b = bed(); return b ? { teks: () => teksBed(b), alat: b.alat, simpan, bed: b.nama, masuk: (bag, baris, nama) => masukKeBed(b, bag, baris, nama) } : { teks: () => '', alat: D.alat, simpan, bed: null, masuk: null }; };
   function gambarUntuk() {
@@ -28,12 +30,21 @@ export function buat(arg) {
   }
   const tautan = (href, ik, nama, ket, on) => h('li', null, h('a', { class: 'al-a', href, 'aria-current': on ? 'page' : null }, ikon(ik), h('span', null, h('b', null, nama), ket ? h('small', null, ket) : null)));
   function gambarDaftar() {
-    const q = normTeks(cari.value).trim(), cocok = t => !q || q.split(' ').every(w => t.indexOf(w) >= 0);
-    const A = ALAT.filter(a => cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), kk = K ? K.filter(k => cocok(k.cari)) : [], brs = k => tautan('#kartu-' + k.kode, k.jenis === 'obat' ? 'obat' : k.jenis === 'tabel' ? 'tugas' : k.jenis === 'istilah' ? 'edukasi' : 'kartu', k.judul, k.kat, kini === 'kartu-' + k.kode);
-    const G = (j, L) => (L.length ? h('section', null, h('h2', null, j), h('ul', { class: 'al-kartu' }, L.map(brs))) : null), smt = !q && K ? K.filter(k => setelan.sematan.indexOf(k.kode) >= 0) : [];
+    const q = normTeks(cari.value).trim(), cocok = t => !q || q.split(' ').every(w => t.indexOf(w) >= 0), sr = D.alat._saring || '', boleh = id => !sr || sr === id;
+    for (const b of saring.children) b.setAttribute('aria-pressed', sr === b.dataset.k ? 'true' : 'false');
+    const A = ALAT.filter(a => (sr === 'obat' ? ALAT_OBAT.indexOf(a.id) >= 0 : boleh('hitung')) && cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), kk = K ? K.filter(k => cocok(k.cari)) : [];
+    const brs = k => tautan('#kartu-' + k.kode, k.jenis === 'obat' ? 'obat' : k.jenis === 'tabel' ? 'tugas' : k.jenis === 'istilah' ? 'edukasi' : 'kartu', k.judul, k.kat, kini === 'kartu-' + k.kode);
+    const G = (j, L) => (L.length ? h('section', null, h('h2', null, j), h('ul', { class: 'al-kartu' }, L.map(brs))) : null), smt = !q && !sr && K ? K.filter(k => setelan.sematan.indexOf(k.kode) >= 0) : [];
+    const gl = boleh('guideline') ? kk.filter(k => k.jenis === 'tabel') : [], ist = boleh('guideline') ? kk.filter(k => k.jenis === 'istilah') : [], skor = boleh('skor') ? kk.filter(k => k.jenis === 'skor') : [], ob = boleh('obat') ? kk.filter(k => k.jenis === 'obat') : [];
+    // Nama obat baru dicari setelah ada yang diketik; daftar lengkapnya ada di "Obat dan dosis"
+    const dapat = q && O && boleh('obat') ? O.cariObat(cari.value) : [], tampil = dapat.slice(0, 8);
     isi(kotak, A.length ? h('section', null, h('h2', { class: 'luar-layar' }, 'Alat hitung'), h('ul', { class: 'al-alat' }, A.map(a => tautan('#alat-' + a.id, a.ikon, a.nama, a.ket, kini === a.id)))) : null,
-      G('Disematkan', smt), G('Skor klinis', kk.filter(k => k.jenis === 'skor')), G('Obat, elektrolit, dan cairan', kk.filter(k => k.jenis === 'obat')), G('Ringkasan guideline', kk.filter(k => k.jenis === 'tabel' || k.jenis === 'istilah')),
-      K && !A.length && !kk.length ? h('p', { class: 'kosong-besar' }, 'Tidak ada yang cocok dengan “' + cari.value.trim() + '”. Coba kata lain, misalnya nama obat atau kode skor.') : null,
+      tampil.length ? h('section', null, h('h2', null, 'Dosis obat'), h('ul', { class: 'al-kartu' }, tampil.map(d => tautan('#obat-' + d.slug, 'obat', d.o.n, d.o.d ? d.o.d[0][0] + ': ' + d.o.d[0][1] : 'dosis anak', kini === 'obat-' + d.slug))), dapat.length > tampil.length ? h('p', { class: 'ket' }, h('a', { href: '#alat-dosis', onclick: () => { const x = D.alat._bed && bed() ? bed().alat : D.alat; x.dosis = Object.assign(x.dosis || {}, { q: cari.value.trim(), kel: '' }); } }, 'Lihat ' + dapat.length + ' obat yang cocok')) : null) : null,
+      G('Disematkan', smt),
+      gl.length ? h('section', null, h('h2', null, 'Ringkasan guideline'), KEL.map(x => { const L = gl.filter(k => k.kel === x); return L.length ? [h('h3', { class: 'al-kel' }, x), h('ul', { class: 'al-kartu' }, L.map(brs))] : null; })) : null,
+      G('Kartu obat, elektrolit, dan cairan', ob), G('Skor klinis', skor), G('Glosarium', ist),
+      K && !A.length && !kk.length && !dapat.length ? h('p', { class: 'kosong-besar' }, 'Tidak ada yang cocok dengan “' + cari.value.trim() + '”. Coba kata lain, misalnya nama obat atau kode skor.')
+        : K && q && sr && !A.length && !dapat.length && !gl.length && !ist.length && !skor.length && !ob.length ? h('p', { class: 'kosong-besar' }, 'Tidak ada di pilihan ini. ', h('button', { type: 'button', class: 'taut', onclick: () => { D.alat._saring = ''; simpan(); gambarDaftar(); } }, 'Cari di semua')) : null,
       !K ? h('p', { class: 'kosong-besar' }, gagal || 'Memuat kartu…') : h('p', { class: 'al-doc' }, 'Kartu dari Doc skor, per ' + tglText(new Date(K.per)) + '. ', bisaUlang('kartu') ? h('button', { type: 'button', class: 'taut', disabled: memuat, onclick: segar }, memuat ? 'Memuat ulang…' : 'Muat ulang dari Doc') : null));
   }
   async function segar() {
@@ -51,14 +62,14 @@ export function buat(arg) {
     const on = $('.al-a[aria-current]', kotak);
     if (!a) {
       isi(rinci); wadah.scrollTop = gulir;
-      const asal = dulu && $('.al-a[href="#' + (/^kartu-/.test(dulu) ? '' : 'alat-') + dulu + '"]', kotak);
+      const asal = dulu && $('.al-a[href="#' + (/^(?:kartu|obat)-/.test(dulu) ? '' : 'alat-') + dulu + '"]', kotak);
       if (asal) asal.focus({ preventScroll: true });
       return;
     }
     if (on && !layarHP()) on.scrollIntoView({ block: 'nearest' });
-    const alat = alatById(a);
+    const alat = alatById(/^obat-/.test(a) ? 'dosis' : a);
     let judul = '', badan = null, k = null;
-    if (alat) { const m = await alat.muat(); if (kini !== a || S.terkunci) return; judul = alat.nama; badan = m.buat(ctx()); }
+    if (alat) { const m = await alat.muat(); if (kini !== a || S.terkunci) return; judul = alat.nama; badan = m.buat(Object.assign(ctx(), { obat: /^obat-/.test(a) ? a.slice(5) : '' })); }
     else if (/^kartu-/.test(a)) {
       if (!K) try { K = await daftarKartu(); } catch (e) { gagal = 'Kartu tidak termuat.'; }
       if (kini !== a || S.terkunci) return;
@@ -74,7 +85,9 @@ export function buat(arg) {
     if (arg) jd.focus({ preventScroll: true });
   }
   cari.addEventListener('input', gambarDaftar);
-  isi(daftar, untuk, h('div', { class: 'al-cari' }, cari), kotak);
+  const muatObat = () => { if (!O) import('./a-dosis.js').then(m => { O = m; if (kotak.isConnected && cari.value) gambarDaftar(); }, () => {}); };
+  cari.addEventListener('focus', muatObat);
+  isi(daftar, untuk, h('div', { class: 'al-cari' }, cari), saring, kotak);
   const wadahAl = h('div', { class: 'al-badan' }, daftar);
   wadahAl.append(pembatas(wadahAl, 'alat', { awal: 0.34, kiri: 210, kanan: 360, label: 'Lebar daftar alat' }), rinci);
   const el = h('section', { class: 'hl hl--tinta al' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Alat')), wadahAl);

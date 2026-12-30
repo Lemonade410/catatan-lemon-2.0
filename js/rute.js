@@ -1,12 +1,12 @@
-/* Alamat halaman: #cppt, #alat-ttv, #kartu-heart. Hanya huruf, angka, dan tanda hubung, supaya ikut terbawa di link artifact. */
+/* Alamat halaman: #cppt, #alat-ttv, #kartu-heart, #obat-parasetamol. Hanya huruf, angka, dan tanda hubung, supaya ikut terbawa di link artifact. */
 export const MENU = [
   { id: 'cppt', nama: 'CPPT', ket: 'Catatan per bed, konsul WA, SOAP', ikon: 'catatan', warna: 'lemon' },
   { id: 'tugas', nama: 'Tugas jaga', pendek: 'Tugas', ket: 'Yang belum selesai di jaga ini', ikon: 'tugas', warna: 'putih' },
   { id: 'bayi', nama: 'Lapor bayi', pendek: 'Bayi', ket: 'Bayi baru lahir ke konsulen', ikon: 'bayi', warna: 'langit' },
   { id: 'edukasi', nama: 'Edukasi', ket: 'Materi keluarga pasien dan QR', ikon: 'edukasi', warna: 'sakura' },
-  { id: 'alat', nama: 'Alat', ket: 'Skor, dosis, cairan, lab, poli', ikon: 'alat', warna: 'tinta' }
+  { id: 'alat', nama: 'Alat', ket: 'Obat, guideline, skor, cairan, lab', ikon: 'alat', warna: 'tinta' }
 ];
-const DIKENAL = ['beranda', 'cppt', 'tugas', 'bayi', 'edukasi', 'alat', 'kartu', 'atur'];
+const DIKENAL = ['beranda', 'cppt', 'tugas', 'bayi', 'edukasi', 'alat', 'kartu', 'obat', 'atur'];
 export function baca(hash) {
   const m = /^#?([a-z]+)(?:-([a-z0-9-]+))?$/.exec(String(hash || '').toLowerCase());
   return m && DIKENAL.indexOf(m[1]) >= 0 ? { v: m[1], arg: m[2] || '' } : { v: 'beranda', arg: '' };

@@ -1,7 +1,7 @@
 /* Daftar alat. Tiap alat dimuat saat dibuka. */
 export const ALAT = [
+  { id: 'dosis', nama: 'Obat dan dosis', ket: 'Dewasa dan anak, dihitung per BB', ikon: 'obat', kata: 'obat dosis anak dewasa per bb formularium fornas', muat: () => import('./a-dosis.js') },
   { id: 'ttv', nama: 'Skor TTV', ket: 'NEWS2, qSOFA, shock index, PEWS, PAT', ikon: 'detak', kata: 'news2 qsofa shock index pews pat map sepsis perburukan', muat: () => import('./a-ttv.js') },
-  { id: 'dosis', nama: 'Dosis anak per BB', ket: 'Kejang, nyeri, arrest, intubasi, elektrolit', ikon: 'obat', kata: 'dosis anak midazolam diazepam fenitoin parasetamol ibuprofen epinefrin adrenalin kejang', muat: () => import('./a-dosis.js') },
   { id: 'pompa', nama: 'Syringe pump', ket: 'Norepinefrin, dopamin, dobutamin, dan lain', ikon: 'pompa', kata: 'penopang vasopresor norepinefrin epinefrin dopamin dobutamin milrinon vasopresin ml jam', muat: () => import('./a-pompa.js') },
   { id: 'cairan', nama: 'Cairan', ket: 'Syok, diare, DBD, luka bakar, tetesan', ikon: 'cairan', kata: 'resusitasi loading rumatan holliday parkland dbd diare luka bakar tetes tpm infus', muat: () => import('./a-cairan.js') },
   { id: 'dehidrasi', nama: 'Dehidrasi', ket: 'WHO, tabel RS, Maurice King, Daldiyono', ikon: 'cairan', kata: 'diare muntah who maurice king daldiyono turgor', muat: () => import('./a-dehidrasi.js') },

@@ -175,6 +175,15 @@ export const TAMBAHAN = [
       nilai: n => bila(n, [[7, 'nyeri berat', 2], [4, 'nyeri sedang', 1], [1, 'nyeri ringan', 0], [0, 'tidak nyeri', 0]]),
       tulis: (n, x, a) => 'Skala nyeri FLACC: ' + n + '/10 (' + a + ')'
     }
+  },
+  {
+    kode: 'nelwan', judul: 'Skor Nelwan (demam tifoid)', kat: 'Infeksi', singkatan: '', sumber: ['Kemenkes RI. PNPK Tata Laksana Demam Tifoid pada Dewasa. KMK HK.01.07/MENKES/875/2026, tabel 4, hal 27–28.'],
+    ket: ['Dari penelitian pada pasien dewasa di Indonesia. Skor tinggi mendukung diagnosis klinis, tidak menggantikan kultur darah.'],
+    isian: {
+      nama: 'Nelwan', maks: 20,
+      butir: [{ l: 'Demam', o: [['tidak', 0], ['≤1 minggu', 1], ['>1 minggu', 2]] }, c('Sakit kepala', 1), c('Kelemahan', 1), c('Mual', 1), c('Sakit perut', 1), c('Anoreksia', 1), c('Muntah', 1), c('Gangguan pola BAB', 1), c('Insomnia', 1), c('Hepatomegali', 1), c('Splenomegali', 1), c('Bradikardia relatif', 2), c('Lidah tifoid', 2), c('Melena', 2), c('Kesadaran terganggu', 2)],
+      nilai: n => bila(n, [[10, 'nilai diagnostik tinggi untuk demam tifoid', 2], [0, 'belum mendukung, nilai ulang bersama pemeriksaan lain', 0]])
+    }
   }
 ];
 

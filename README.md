@@ -2,7 +2,7 @@
 
 catatan lemon kedua
 
-Aplikasi catatan CPPT per bed untuk dokter jaga. Tempelan EMR dan lab dirapikan, lalu disalin sebagai konsul WhatsApp atau SOAP. Ada juga tugas jaga, lapor bayi, edukasi dengan QR, skor klinis, dosis, dan kalkulator cairan.
+Aplikasi catatan CPPT per bed untuk dokter jaga. Tempelan EMR dan lab dirapikan, lalu disalin sebagai konsul WhatsApp atau SOAP. Ada juga tugas jaga, lapor bayi, edukasi dengan QR, obat dan dosis, ringkasan guideline, skor klinis, dan kalkulator cairan.
 
 Alamat: https://lemonade410.github.io/catatan-lemon-2.0/
 
@@ -13,6 +13,7 @@ Alamat: https://lemonade410.github.io/catatan-lemon-2.0/
 - Materi edukasi dibaca dari Google Doc "Edukasi Pasien dan Keluarga". Salinan terakhirnya ada di `data/edukasi.json`, dipakai saat tidak ada internet.
 - Halaman yang dibuka keluarga pasien dari QR masih memakai repo `catatan-lemon`.
 - Skor, dosis, dan rumus mencantumkan sumbernya di aplikasi. Kalau protokol RS berbeda, ikuti protokol RS.
+- Kartu skor dan obat dibaca dari Doc skor lewat `data/kartu.json`. Kartu guideline dari Doc dipakai selama acuannya tidak lebih lama dari ringkasan di `js/data/guideline.js`.
 
 ## Sebelum push
 
@@ -33,5 +34,7 @@ Perintah itu menulis ulang daftar berkas dan nomor versi di `sw.js`. Kalau terle
 | `js/simpan.js`, `js/setelan.js` | catatan terenkripsi, pengaturan, template |
 | `js/versi.js`, `sw.js` | simpanan untuk pemakaian tanpa sinyal, pergantian versi |
 | `js/mesin/` | perapi tempelan, skor, cairan, gizi, resep, alergi |
-| `js/data/`, `data/` | template bawaan, tabel dosis dan skor, materi edukasi, kurva gizi |
+| `js/data/obat.js` | obat dan dosis dewasa serta anak, satu baris satu obat, dengan nomor sumbernya |
+| `js/data/guideline.js` | ringkasan guideline, satu baris satu kartu, dengan sumber per halaman |
+| `js/data/`, `data/` lainnya | template bawaan, skor, singkatan, materi edukasi, kurva gizi |
 | `js/tampil/` | halaman dan alat |

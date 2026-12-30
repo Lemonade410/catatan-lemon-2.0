@@ -1,5 +1,7 @@
 /* Doc "Database Skor Klinis IGD" (markdown) -> kartu skor, kartu obat, tabel guideline, dan glosarium.
    Dipakai untuk salinan bawaan (data/kartu.json) dan untuk memuat ulang dari Doc. */
+import { sidik, normTeks } from './teks.js';
+
 const polos = t => { let s = String(t); for (let i = 0; i < 3; i++) s = s.replace(/\\([\\*_\-<>|~#+.!\[\](){}`=&^$])/g, '$1'); return s; };
 const daftar = s => (s || '').split('\n').filter(l => /^\s*[-*] +\S/.test(l)).map(l => polos(l.replace(/^\s*[-*] +/, '')).trim());
 const tabel = s => (s || '').split('\n').filter(l => /^\s*\|/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => polos(x.trim()).replace(/\*\*/g, '').trim())).filter(r => r.some(x => x && !/^:?-+:?$/.test(x)));
@@ -33,3 +35,5 @@ export function bacaKartu(md) {
   }
   return out;
 }
+// Sidik jari isi satu kartu guideline, untuk tahu apakah kartu di Doc sudah diubah
+export const sidikKartu = k => sidik(normTeks(k.acuan + ' ' + k.baris.map(b => b.join(' ')).join(' ')));

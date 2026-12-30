@@ -25,7 +25,7 @@ saatSetelan(dari => { pasangTema(); if (hal && hal.saatSetelan) hal.saatSetelan(
 
 /* ---------- Menu utama: rel kiri di komputer, bilah bawah di HP ---------- */
 function gambarRel() {
-  const r = kini(), v = r.v === 'kartu' ? 'alat' : r.v;
+  const r = kini(), v = r.v === 'kartu' || r.v === 'obat' ? 'alat' : r.v;
   rel.hidden = S.terkunci;
   document.body.classList.toggle('buka', !S.terkunci);
   if (S.terkunci) { rel.textContent = ''; return; }
@@ -49,7 +49,7 @@ async function tampil() {
   await ganti(r, no);
 }
 async function ganti(r, no) {
-  if (r.v === 'kartu') r = { v: 'alat', arg: 'kartu-' + r.arg };   // kartu dibuka di halaman Alat
+  if (r.v === 'kartu' || r.v === 'obat') r = { v: 'alat', arg: r.v + '-' + r.arg };   // kartu dan obat dibuka di halaman Alat
   if (hal && hal.v === r.v && hal.arahkan) { hal.arahkan(r.arg); gambarRel(); return; }
   if (hal && hal.v === 'beranda' && r.v === 'beranda') { tutupSemuaLembar(); tutupToast(); return; }   // memilih menu saat terkunci: beranda tetap di tempat, password muncul di atasnya
   let m;

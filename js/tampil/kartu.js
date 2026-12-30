@@ -1,18 +1,31 @@
-/* Kartu skor, kartu obat, tabel guideline, dan glosarium dari Doc skor. Skor bisa diklik dan hasilnya masuk ke catatan. */
+/* Kartu skor, kartu obat, ringkasan guideline, dan glosarium. Skor bisa diklik dan hasilnya masuk ke catatan. */
 import { h, ikon, tombol, papan, pilihan, centang, hidup, salin, tebalkan } from '../ui.js';
 import { isian, hasil, kakiAlat } from './alat-dasar.js';
 import { ISIAN, TAMBAHAN, hitung, des } from '../data/isian.js';
+import { GUIDELINE } from '../data/guideline.js';
+import { SINGKATAN, singkatanDi } from '../data/singkatan.js';
 import { muatKartu, muatUlang } from '../awan.js';
 import { normTeks } from '../mesin/teks.js';
+import { sidikKartu } from '../mesin/kartu.js';
 
+// Kelompok guideline, menurut urutan tampilnya. Kartu dari Doc belum punya kelompok, jadi ditulis di sini
+export const KEL = ['Darurat', 'Jantung dan napas', 'Infeksi', 'Saraf dan kepala', 'Metabolik dan saluran cerna', 'Anak', 'Obstetri dan neonatus', 'Trauma dan gigitan', 'Lain'];
+const KEL_DOC = { 'gl-resusitasi': 'Darurat', 'gl-anafilaksis': 'Darurat', 'gl-sepsis': 'Infeksi', 'gl-ska': 'Jantung dan napas', 'gl-stroke': 'Saraf dan kepala', 'gl-kad': 'Metabolik dan saluran cerna', 'gl-elektrolit': 'Metabolik dan saluran cerna', 'gl-diare-anak': 'Anak' };
+/* Kartu guideline dari Doc digabung dengan ringkasan di js/data/guideline.js. Kode yang sama: isi Doc yang dipakai, kecuali
+   acuan di Doc masih edisi lama yang tertulis di "ganti", atau kartu di Doc belum berubah sejak ringkasannya ditulis ("sama") */
+function gabungGuideline(tabel) {
+  const L = tabel.map(k => Object.assign({ kel: KEL_DOC[k.kode] || 'Lain' }, k));
+  GUIDELINE.forEach(g => { const i = L.findIndex(k => k.kode === g.kode); if (i < 0) L.push(g); else if (g.ganti ? L[i].acuan.indexOf(g.ganti) >= 0 : g.sama === sidikKartu(L[i])) L[i] = g; });
+  return L.map(k => Object.assign({ jenis: 'tabel', kat: k.acuan.replace(/ \(KMK [^)]*\)/g, '') }, k)).sort((a, b) => KEL.indexOf(a.kel) - KEL.indexOf(b.kel));
+}
 // Semua kartu dalam satu daftar: { kode, judul, kat, jenis: 'skor' | 'obat' | 'tabel' | 'istilah', cari }
 export async function daftarKartu() {
   const K = await muatKartu(), out = [];
   K.skor.concat(TAMBAHAN).forEach(k => out.push(Object.assign({ jenis: 'skor' }, k)));
   K.obat.forEach(k => out.push(Object.assign({ jenis: 'obat' }, k)));
-  K.tabel.forEach(k => out.push(Object.assign({ jenis: 'tabel', kat: 'Ringkasan guideline' }, k)));
-  if (K.istilah.length) out.push({ kode: 'istilah', judul: 'Glosarium singkatan', kat: 'Kepanjangan dan konversi satuan', jenis: 'istilah', istilah: K.istilah, konversi: K.konversi, tautan: K.tautan });
-  out.forEach(k => { k.cari = normTeks([k.kode.replace(/-/g, ' '), k.judul, k.kat, k.singkatan, k.jenis === 'obat' ? k.wa : '', k.jenis === 'tabel' ? k.baris.map(b => b.join(' ')).join(' ') : ''].join(' ')); });
+  gabungGuideline(K.tabel).forEach(k => out.push(k));
+  if (K.istilah.length) out.push({ kode: 'istilah', judul: 'Glosarium singkatan', kat: 'Kepanjangan dan konversi satuan', jenis: 'istilah', istilah: K.istilah.concat(SINGKATAN.filter(x => !K.istilah.some(y => y[0].split(/[\s/(]+/).indexOf(x[0]) >= 0))).sort((a, b) => a[0].localeCompare(b[0], 'id')), konversi: K.konversi, tautan: K.tautan });
+  out.forEach(k => { k.cari = normTeks([k.kode.replace(/-/g, ' '), k.judul, k.kat, k.singkatan, k.jenis === 'obat' ? k.wa : '', k.jenis === 'tabel' ? k.kel + ' ' + k.baris.map(b => b.join(' ')).join(' ') : ''].join(' ')); });
   return Object.assign(out, { per: K.per });
 }
 // Teks kartu WA jadi susunan yang enak dibaca: judul tebal, butir, baris biasa
@@ -33,8 +46,17 @@ const daftarUl = (judul, L) => (L && L.length ? h('details', { class: 'lipat lip
 
 export function isiKartu(k, ctx) {
   if (k.jenis === 'istilah') return h('div', { class: 'alat' }, h('h3', null, 'Konversi satuan'), h('ul', { class: 'polos' }, k.konversi.map(x => h('li', null, x))), h('h3', null, 'Singkatan'), h('dl', { class: 'istilah' }, k.istilah.map(x => h('div', null, h('dt', null, x[0]), h('dd', null, x[1])))), h('h3', null, 'Pedoman asli'), h('ul', { class: 'polos' }, k.tautan.map(x => h('li', null, h('a', { href: x[1], target: '_blank', rel: 'noopener' }, x[0])))));
-  if (k.jenis === 'tabel') return h('div', { class: 'alat' }, h('p', { class: 'ket' }, 'Acuan: ' + k.acuan + '.'), h('dl', { class: 'tabel-gl' }, k.baris.map(b => h('div', null, h('dt', null, b[0]), h('dd', null, b[1])))), daftarUl('Sumber', k.sumber),
-    h('div', { class: 'kaki' }, h('div', { class: 'kaki-b' }, tombol('Salin untuk WA', () => salin('*' + k.judul.toUpperCase() + '*\n' + k.baris.map(b => '- *' + b[0] + '*: ' + b[1]).join('\n') + '\n\nRef: ' + k.acuan, k.judul + ' tersalin'), { ikon: 'salin', kelas: 'tb--utama' }))));
+  if (k.jenis === 'tabel') {
+    const S = singkatanDi(k.baris.map(b => b.join(' ')).join(' ')), sumber = (k.sumber || []).map(x => h('li', null, x)).concat(k.url ? h('li', null, h('a', { href: k.url, target: '_blank', rel: 'noopener' }, 'Buka sumbernya')) : []);
+    return h('div', { class: 'alat' }, h('p', { class: 'ket' }, 'Acuan: ' + k.acuan + '.'),
+      S.length ? h('p', { class: 'ket ket--singkatan' }, S.map(x => x[0] + ' = ' + x[1]).join('; ') + '.') : null,
+      h('dl', { class: 'tabel-gl' }, k.baris.map(b => h('div', null, h('dt', null, b[0]), h('dd', null, b[1])))),
+      k.ket && k.ket.length ? h('ul', { class: 'polos' }, k.ket.map(x => h('li', null, x))) : null,
+      k.lihat && k.lihat.length ? h('div', { class: 'pils' }, k.lihat.map(x => h('a', { class: 'pil', href: x[0] }, x[1]))) : null,
+      sumber.length ? h('details', { class: 'lipat lipat--sumber' }, h('summary', null, h('span', null, 'Sumber'), ikon('bawah', 18)), h('div', { class: 'lipat-isi' }, h('ul', null, sumber))) : null,
+      h('p', { class: 'awas' }, 'Ringkasan untuk mengingat, bukan pengganti pedoman aslinya. Ikuti protokol RS dan DPJP.'),
+      h('div', { class: 'kaki' }, h('div', { class: 'kaki-b' }, tombol('Salin untuk WA', () => salin('*' + k.judul.toUpperCase() + '*\n' + k.baris.map(b => '- *' + b[0] + '*: ' + b[1]).join('\n') + '\n\nRef: ' + k.acuan, k.judul + ' tersalin'), { ikon: 'salin', kelas: 'tb--utama' }))));
+  }
   const def = k.isian || ISIAN[k.kode], el = h('div', { class: 'alat' });
   if (k.singkatan) el.append(h('p', { class: 'ket ket--singkatan' }, k.singkatan + (/\.$/.test(k.singkatan) ? '' : '.')));
   const wa = k.wa ? tombol('Salin kartu untuk WA', () => salin(k.wa, 'Kartu ' + k.judul + ' tersalin'), { ikon: 'salin' }) : null;

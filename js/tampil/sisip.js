@@ -18,39 +18,42 @@ export function bukaSisip(o) {
     const T = setelan.tpl.list.filter(t => t.jenis !== 'catatan'), P = setelan.tpl.list.filter(t => t.jenis === 'catatan');
     const brsT = t => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => { D.tutup('senyap'); o.template({ nama: t.nama, isi: tplIsi(t.isi), bag: t.bag }, false); } }, h('span', null, h('b', null, t.nama), h('small', null, t.ket || clean(t.isi).split('\n').slice(0, 2).join(', ').slice(0, 80)))));
     const brsA = a => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => alat(a) }, ikon(a.ikon), h('span', null, h('b', null, a.nama), h('small', null, a.ket))));
-    let K = null;
+    let K = null, O = null;
     const gambar = () => {
       const q = normTeks(cari.value).trim(), cocok = t => !q || q.split(' ').every(w => t.indexOf(w) >= 0);
-      const t1 = T.filter(t => cocok(normTeks(t.nama + ' ' + t.ket + ' ' + JENIS[t.jenis]))), a1 = ALAT.filter(a => cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), k1 = q && K ? K.filter(k => cocok(k.cari)).slice(0, 14) : K ? K.filter(k => setelan.sematan.indexOf(k.kode) >= 0) : [];
+      const t1 = T.filter(t => cocok(normTeks(t.nama + ' ' + t.ket + ' ' + JENIS[t.jenis]))), a1 = ALAT.filter(a => cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), o1 = q && O ? O.cariObat(cari.value).slice(0, 6) : [], k1 = q && K ? K.filter(k => cocok(k.cari)).slice(0, 14) : K ? K.filter(k => setelan.sematan.indexOf(k.kode) >= 0) : [];
       const ttv = cocok('ttv tanda vital jam sekarang'), brsV = h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => { D.tutup('senyap'); o.ttv(); } }, h('span', null, h('b', null, 'TTV jam sekarang'), h('small', null, 'TTV ' + jamTitik(jamKini()) + ' WIB, BP, HR, RR, Temp, SpO2'))));
       isi(kotak, a1.length ? [h('h3', null, 'Alat'), h('ul', { class: 'menu-l menu-l--dua' }, a1.map(brsA))] : null,
+        o1.length ? [h('h3', null, 'Dosis obat'), h('ul', { class: 'menu-l' }, o1.map(d => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => alat(ALAT.find(a => a.id === 'dosis'), d.slug) }, ikon('obat'), h('span', null, h('b', null, d.o.n), h('small', null, d.o.d ? d.o.d[0][0] + ': ' + d.o.d[0][1] : 'dosis anak'))))))] : null,
         k1.length ? [h('h3', null, q ? 'Kartu' : 'Kartu disematkan'), h('ul', { class: 'menu-l' }, k1.map(k => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => kartu(k) }, ikon(k.jenis === 'obat' ? 'obat' : 'kartu'), h('span', null, h('b', null, k.judul), h('small', null, k.kat))))))] : null,
         t1.length || ttv ? [h('h3', null, 'Template'), h('ul', { class: 'menu-l menu-l--dua' }, ttv ? brsV : null, t1.map(brsT))] : null,
         !q ? lipat('Ganti seluruh isi catatan', false, h('p', { class: 'ket' }, 'Isi ' + b.nama + ' sekarang diganti; bisa diurungkan.'), h('ul', { class: 'menu-l' }, P.map(t => h('li', null, h('button', { type: 'button', class: 'menu-b', onclick: () => { D.tutup('senyap'); o.template({ nama: t.nama, isi: tplIsi(t.isi) }, true); } }, ikon('catatan'), h('span', null, h('b', null, t.nama), h('small', null, t.ket || 'isi catatan'))))))) : null,
-        !a1.length && !k1.length && !t1.length && !ttv ? h('p', { class: 'kosong-besar' }, 'Tidak ada yang cocok dengan “' + cari.value.trim() + '”.') : null);
+        !a1.length && !o1.length && !k1.length && !t1.length && !ttv ? h('p', { class: 'kosong-besar' }, 'Tidak ada yang cocok dengan “' + cari.value.trim() + '”.') : null);
     };
     cari.addEventListener('input', gambar);
     isi(badan, cari, kotak);
     gambar();
     import('./kartu.js').then(m => m.daftarKartu()).then(x => { K = x; gambar(); }, () => {});
+    import('./a-dosis.js').then(m => { O = m; if (cari.value) gambar(); }, () => {});
     D.badan.scrollTop = 0;
   }
-  async function alat(a) {
+  async function alat(a, obat) {
     D.judul(a.nama);
     isi(badan, balik(), h('p', { class: 'kosong-besar' }, 'Memuat…'));
     const m = await a.muat();
     if (!badan.isConnected || S.terkunci) return;
-    isi(badan, balik(), m.buat(ctx));
     D.badan.scrollTop = 0;
+    isi(badan, balik(), m.buat(Object.assign({}, ctx, { obat: obat || '' })));
   }
   async function kartu(k) { const m = await import('./kartu.js'); D.judul(k.judul); isi(badan, balik(), m.isiKartu(k, ctx)); D.badan.scrollTop = 0; }
   daftar();
   // tautan ke alat atau kartu lain dari dalam laci dibuka di laci ini juga
   badan.addEventListener('click', async e => {
-    const l = e.target.closest && e.target.closest('a[href^="#alat-"],a[href^="#kartu-"]');
+    const l = e.target.closest && e.target.closest('a[href^="#alat-"],a[href^="#kartu-"],a[href^="#obat-"]');
     if (!l) return;
     e.preventDefault();
-    const m = /^#(alat|kartu)-(.+)$/.exec(l.getAttribute('href'));
-    if (m[1] === 'alat') { const a = ALAT.find(x => x.id === m[2]); if (a) alat(a); } else { const q = (await (await import('./kartu.js')).daftarKartu()).find(x => x.kode === m[2]); if (q) kartu(q); }
+    const m = /^#(alat|kartu|obat)-(.+)$/.exec(l.getAttribute('href'));
+    if (m[1] === 'obat') alat(ALAT.find(x => x.id === 'dosis'), m[2]);
+    else if (m[1] === 'alat') { const a = ALAT.find(x => x.id === m[2]); if (a) alat(a); } else { const q = (await (await import('./kartu.js')).daftarKartu()).find(x => x.kode === m[2]); if (q) kartu(q); }
   });
 }

@@ -4,7 +4,7 @@ import { uid, clean } from './mesin/teks.js';
 
 const AWAL = 'lemon2.';
 export const K = { data: AWAL + 'data', setelan: AWAL + 'setelan', tata: AWAL + 'tata', dasar: AWAL + 'dasar', edukasi: AWAL + 'edukasi', kartu: AWAL + 'kartu', draf: AWAL + 'draf' };
-export const UMUR_DATA = 12 * 60 * 60 * 1000, DIAM = 15 * 60 * 1000, MAKS_BED = 21, MAKS_BAYI = 12, MAKS_TUGAS = 200;
+export const UMUR_DATA = 12 * 60 * 60 * 1000, DIAM = 15 * 60 * 1000, MAKS_BED = 21, MAKS_BAYI = 12, MAKS_TUGAS = 200, MAKS_ISI_TUGAS = 4000;
 
 // localStorage bisa tidak tersedia (mode privat, bingkai terbatas): semuanya tetap jalan di memori
 const memori = new Map();
@@ -60,7 +60,7 @@ function rapikan(x, bayiBaru) {
   d.aktif = d.bed.some(b => b.id === x.aktif) ? x.aktif : d.bed[0].id;
   if (bayiBaru && Array.isArray(x.bayi)) d.bayi = x.bayi.filter(b => b && b.id).slice(0, MAKS_BAYI).map(b => { const s = bayiBaru(String(b.id)), o = Object.assign({}, s, b); o.lahir = Object.assign({}, s.lahir, objek(b.lahir)); o.pf = objek(b.pf); if (!Array.isArray(o.dw) || o.dw.length !== 5) o.dw = s.dw; if (!Array.isArray(o.ter)) o.ter = s.ter; if (!('darah' in b) && o.lahir.ketuban === 3) { o.lahir.ketuban = 0; o.darah = true; } return o; });   // dari versi lama: "bercampur darah" dulu pilihan keempat, sekarang tambahan
   d.bayiAktif = d.bayi.some(b => b.id === x.bayiAktif) ? x.bayiAktif : d.bayi[0] ? d.bayi[0].id : null;
-  d.tugas = Array.isArray(x.tugas) ? x.tugas.filter(t => t && clean(t.isi)).slice(-MAKS_TUGAS).map(t => ({ id: String(t.id || uid('t')), isi: teks(t.isi, 1000), selesai: +t.selesai || 0, jam: /^\d{2}:\d{2}$/.test(t.jam || '') ? t.jam : '', dibuat: +t.dibuat || Date.now() })) : [];
+  d.tugas = Array.isArray(x.tugas) ? x.tugas.filter(t => t && clean(t.isi)).slice(-MAKS_TUGAS).map(t => ({ id: String(t.id || uid('t')), isi: teks(t.isi, MAKS_ISI_TUGAS), selesai: +t.selesai || 0, konsul: +t.konsul || 0, advis: +t.advis || 0, jam: /^\d{2}:\d{2}$/.test(t.jam || '') ? t.jam : '', dibuat: +t.dibuat || Date.now() })) : [];
   d.edu = Array.isArray(x.edu) ? x.edu.filter(e => typeof e === 'string').slice(0, 25) : [];
   d.alat = objek(x.alat);
   return d;

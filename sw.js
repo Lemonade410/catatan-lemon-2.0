@@ -1,9 +1,9 @@
 /* Catatan Lemon 2.0: seluruh berkas aplikasi disimpan di perangkat, supaya terbuka cepat dan tetap jalan tanpa sinyal.
    Catatan pasien tidak pernah lewat sini.
    VERSI dan BERKAS ditulis oleh perkakas/versi.mjs. Jalankan itu setiap sebelum push, kalau tidak perangkat tetap memakai versi lama. */
-const VERSI = '2026-12-30-24ee3f00';
+const VERSI = '2026-12-30-b5fb90ac';
 const BERKAS = {
-  "css/app.css": "sha256-IoKrb0PKJhUwRitKN4Fs9oRyKp99pEO8Qf+8eQxvHD0=",
+  "css/app.css": "sha256-/EK0w/0zoUPNWvT/swN7qvehllTIb21ENHKgzSxZZPc=",
   "data/edukasi.json": "sha256-O2kQ6WyBvOyW05U8i5FqneQ0EzilCtquHKbXO2sBlp8=",
   "data/gizi.json": "sha256-IiQ+tO364lIYmoSmtMS5RJvjZNE2TdFS6YwhYZspcz4=",
   "data/kartu.json": "sha256-lqpwvtp/3aPz6XPR22heajuLAe3hHzoz+Ape+egobpo=",

@@ -607,6 +607,7 @@ body[data-v=tugas] .isi { overflow: hidden; }
   .map:focus-visible .map-tab { outline: 3px solid var(--fokus); outline-offset: -5px; }
   .map--tinta:focus-visible .map-tab { outline-color: #FFE566; }
   .br-info { position: relative; z-index: 3; display: grid; place-items: center; height: var(--muka); padding: 0 24px; background: var(--alas); color: var(--tinta); box-shadow: 0 -3px 8px -3px rgba(70, 10, 35, .16); }
+  .br:not(.br--malam) .br-info { --alas: #FCE1EA; --alas-2: #F7C8D8; --alas-g: #EBAFC3; --kertas: #FFFFFF; --tinta: #161512; }   /* siang selalu terang, juga di tema gelap */
   .br-info span { position: relative; padding: 7px 18px; border-radius: 3px; background: var(--kertas); box-shadow: 0 0 0 4px var(--alas-2); font-size: 14.5px; line-height: 1.4; text-align: center; }   /* label laci arsip */
   .br-info span::before, .br-info span::after { content: ''; position: absolute; top: calc(50% - 3px); left: -17px; width: 6px; height: 6px; border-radius: 50%; background: var(--alas-g); }
   .br-info span::after { left: auto; right: -17px; }

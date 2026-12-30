@@ -30,8 +30,12 @@ export function ringkasObat(o, cara, bb, umur) {
     if (!L.length) return 'di luar usia atau BB di sumber';
     return L[0][0].r + ': ' + (L[0][1].t ? hasilAnak(L[0][1]) : rumusAnak(L[0][0]));
   }
-  return o.d ? o.d[0][0] + ': ' + o.d[0][1] : 'anak, ' + o.a[0].r + ': ' + (o.a[0].t || rumusAnak(o.a[0]) || o.a[0].usia && o.a[0].usia[0][2] || '');
+  const u = cara === 'dewasa' ? '' : 'dewasa, ';   // pasiennya belum jelas dewasa atau anak: disebut, supaya dosis dewasa tidak terbaca untuk anak
+  return o.d ? u + o.d[0][0] + ': ' + o.d[0][1] : 'anak, ' + o.a[0].r + ': ' + (o.a[0].t || rumusAnak(o.a[0]) || o.a[0].usia && o.a[0].usia[0][2] || '');
 }
+const bbSah = D => { const v = numv(D.get('bb')); return v > 0 && v <= BB_MAKS ? v : null; };
+// Untuk hasil cari di halaman Alat dan laci Sisip: baris kecilnya memakai BB dan usia pasien yang sama dengan alat ini
+export function peringkas(ctx) { const D = dataPasien(ctx), bb = bbSah(D), u = D.umur, cara = caraObat(bb, u); return o => ringkasObat(o, cara, bb, u); }
 const RUTE = /\b(oral|IV pelan|IV\/IM\/IO|IV\/IM|IV\/IO|IM\/SC|SC\/IM|IV|IM|SC|sublingual|rektal|bukal\/intranasal|intranasal|nebul)\b/i;
 const rute = r => { const m = RUTE.exec(r); return m ? ' ' + (/^[A-Z]{2}/.test(m[1]) ? m[1] : m[1].toLowerCase()) : ''; };
 const TIDAK = /^(?:Jangan|Tidak|sama dengan)/i;
@@ -73,7 +77,7 @@ export function buat(ctx) {
       h('details', { class: 'ob-lain ob-sumber' }, h('summary', null, 'Sumber'), h('ul', null, o.b.map(i => { const s = SUMBER_OBAT[i]; return h('li', null, !s[1] ? s[0] : s[1][0] === '#' ? h('a', { href: s[1] }, s[0]) : h('a', { href: s[1], target: '_blank', rel: 'noopener' }, s[0])); })))];
   }
   function gambar() {
-    const isiBB = numv(D.get('bb')), bb = isiBB > 0 && isiBB <= BB_MAKS ? isiBB : null, u = D.umur, cara = caraObat(bb, u), L = cariObat(st.q).filter(d => !st.kel || d.o.k === st.kel), q = normTeks(st.q);
+    const bb = bbSah(D), u = D.umur, cara = caraObat(bb, u), L = cariObat(st.q).filter(d => !st.kel || d.o.k === st.kel), q = normTeks(st.q);
     isi(kotak, L.map(({ o, slug, a }) => {
       const badan = h('div', { class: 'ob-isi' }), terbuka = buka.has(o.n) || (q.trim() && (L.length === 1 || a === q));   // hasil tunggal atau namanya persis: langsung terbuka
       const sm = h('summary', null, h('span', { class: 'ob-nama' }, h('b', null, o.n), h('small', null, ringkasObat(o, cara, bb, u))), ikon('bawah', 18));

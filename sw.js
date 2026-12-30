@@ -1,7 +1,7 @@
 /* Catatan Lemon 2.0: seluruh berkas aplikasi disimpan di perangkat, supaya terbuka cepat dan tetap jalan tanpa sinyal.
    Catatan pasien tidak pernah lewat sini.
    VERSI dan BERKAS ditulis oleh perkakas/versi.mjs. Jalankan itu setiap sebelum push, kalau tidak perangkat tetap memakai versi lama. */
-const VERSI = '2026-12-31-cd815ff9';
+const VERSI = '2026-12-31-ca2e2e03';
 const BERKAS = {
   "css/app.css": "sha256-BKzyhyVCv89mzkPVemI4V/4e9Zj67SJ0tjb/P5RL4Po=",
   "data/edukasi.json": "sha256-O2kQ6WyBvOyW05U8i5FqneQ0EzilCtquHKbXO2sBlp8=",
@@ -19,9 +19,9 @@ const BERKAS = {
   "./": "sha256-TJdvjlxd1mXU+detyS1z+3w4T0rqqD6QT1bRVKrL10E=",
   "js/awan.js": "sha256-ms1VN/fegzEMKJ/XJ0oKE2Wl5jZNgG25oUtbtfNDvjk=",
   "js/data/dosis.js": "sha256-7tgrtiOQa9FdXp4pE0MZWBeMTIOFdKP/ANLdxJaBuCk=",
-  "js/data/guideline.js": "sha256-5pl62zGThzlZrICZJ5Xfp0sPGQ0ylRxq6KKEgU0na3M=",
+  "js/data/guideline.js": "sha256-bQ3MRwPDvwIjyz2V25kgr8umG0KE55c+ETyhN6IXKKY=",
   "js/data/isian.js": "sha256-/NqcZgO5WAWrqyitUxfyjBQRmRYRRwLB4mrVsum3Kb0=",
-  "js/data/obat.js": "sha256-Wq3eilYcSTGkvY58db9gDsUNIp570xpKTanQGo7IQg8=",
+  "js/data/obat.js": "sha256-iUqUH3toyV2x/NPIRZT0GdquSU0tABV1hWisPzz7SeQ=",
   "js/data/singkatan.js": "sha256-85WG9/zpSFptteOK9rs3tHJnDE4MgU8AevB5exqPOt8=",
   "js/data/sumber.js": "sha256-KJOcbNZJvahO3+vScMMQUU2thJJLgLC7wEdUPqkIM8Y=",
   "js/data/template.js": "sha256-Q3icoxMYr95HsaHYKoOOB2PgK2xqYwdqazNU7eHjPMw=",

@@ -3,7 +3,7 @@ import { h, ikon, tombol, papan, pilihan, centang, hidup, salin, tebalkan } from
 import { isian, hasil, kakiAlat } from './alat-dasar.js';
 import { ISIAN, TAMBAHAN, hitung, des } from '../data/isian.js';
 import { GUIDELINE } from '../data/guideline.js';
-import { SINGKATAN, singkatanDi } from '../data/singkatan.js';
+import { SINGKATAN, SINGKATAN_EKG, singkatanDi } from '../data/singkatan.js';
 import { muatKartu, muatUlang } from '../awan.js';
 import { normTeks } from '../mesin/teks.js';
 import { sidikKartu } from '../mesin/kartu.js';
@@ -24,7 +24,7 @@ export async function daftarKartu() {
   K.skor.concat(TAMBAHAN).forEach(k => out.push(Object.assign({ jenis: 'skor' }, k)));
   K.obat.forEach(k => out.push(Object.assign({ jenis: 'obat' }, k)));
   gabungGuideline(K.tabel).forEach(k => out.push(k));
-  if (K.istilah.length) out.push({ kode: 'istilah', judul: 'Glosarium singkatan', kat: 'Kepanjangan dan konversi satuan', jenis: 'istilah', istilah: K.istilah.concat(SINGKATAN.filter(x => !K.istilah.some(y => y[0].split(/[\s/(]+/).indexOf(x[0]) >= 0))).sort((a, b) => a[0].localeCompare(b[0], 'id')), konversi: K.konversi, tautan: K.tautan });
+  if (K.istilah.length) out.push({ kode: 'istilah', judul: 'Glosarium singkatan', kat: 'Kepanjangan dan konversi satuan', jenis: 'istilah', istilah: K.istilah.concat(SINGKATAN.concat(SINGKATAN_EKG.filter(x => !SINGKATAN.some(y => y[0] === x[0]))).filter(x => !K.istilah.some(y => y[0].split(/[\s/(]+/).indexOf(x[0]) >= 0))).sort((a, b) => a[0].localeCompare(b[0], 'id')), konversi: K.konversi, tautan: K.tautan });
   out.forEach(k => { k.cari = normTeks([k.kode.replace(/-/g, ' '), k.judul, k.kat, k.singkatan, k.jenis === 'obat' ? k.wa : '', k.jenis === 'tabel' ? k.kel + ' ' + k.baris.map(b => b.join(' ')).join(' ') : ''].join(' ')); });
   return Object.assign(out, { per: K.per });
 }

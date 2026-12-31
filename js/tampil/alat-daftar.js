@@ -1,6 +1,7 @@
 /* Daftar alat. Tiap alat dimuat saat dibuka. */
 export const ALAT = [
   { id: 'dosis', nama: 'Obat dan dosis', ket: 'Dewasa dan anak, dihitung per BB', ikon: 'obat', kata: 'obat dosis anak dewasa per bb formularium fornas', muat: () => import('./a-dosis.js') },
+  { id: 'ekg', nama: 'EKG', ket: '131 topik: gambar, ciri, jebakan, langkah IGD', ikon: 'ekg', kata: 'ekg ecg elektrokardiogram aritmia stemi iskemia blok irama', muat: () => import('./a-ekg.js') },
   { id: 'ttv', nama: 'Skor TTV', ket: 'NEWS2, qSOFA, shock index, PEWS, PAT', ikon: 'detak', kata: 'news2 qsofa shock index pews pat map sepsis perburukan', muat: () => import('./a-ttv.js') },
   { id: 'pompa', nama: 'Syringe pump', ket: 'Norepinefrin, dopamin, dobutamin, dan lain', ikon: 'pompa', kata: 'penopang vasopresor norepinefrin epinefrin dopamin dobutamin milrinon vasopresin ml jam', muat: () => import('./a-pompa.js') },
   { id: 'cairan', nama: 'Cairan', ket: 'Syok, diare, DBD, luka bakar, tetesan', ikon: 'cairan', kata: 'resusitasi loading rumatan holliday parkland dbd diare luka bakar tetes tpm infus', muat: () => import('./a-cairan.js') },

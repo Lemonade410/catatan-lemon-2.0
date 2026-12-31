@@ -13,6 +13,7 @@ const MUAT = {
   edukasi: () => import('./tampil/edukasi.js'), alat: () => import('./tampil/alat.js'), atur: () => import('./tampil/atur.js')
 };
 const JUDUL = { cppt: 'CPPT', tugas: 'Tugas jaga', bayi: 'Lapor bayi', edukasi: 'Edukasi', alat: 'Alat', atur: 'Atur' };
+const DI_ALAT = ['kartu', 'obat', 'ekg'];   // dibuka di halaman Alat
 let hal = null, urut = 0, alasanKunci = '';
 
 /* ---------- Tema, ukuran huruf ---------- */
@@ -25,7 +26,7 @@ saatSetelan(dari => { pasangTema(); if (hal && hal.saatSetelan) hal.saatSetelan(
 
 /* ---------- Menu utama: rel kiri di komputer, bilah bawah di HP ---------- */
 function gambarRel() {
-  const r = kini(), v = r.v === 'kartu' || r.v === 'obat' ? 'alat' : r.v;
+  const r = kini(), v = DI_ALAT.indexOf(r.v) >= 0 ? 'alat' : r.v;
   rel.hidden = S.terkunci;
   document.body.classList.toggle('buka', !S.terkunci);
   if (S.terkunci) { rel.textContent = ''; return; }
@@ -49,7 +50,7 @@ async function tampil() {
   await ganti(r, no);
 }
 async function ganti(r, no) {
-  if (r.v === 'kartu' || r.v === 'obat') r = { v: 'alat', arg: r.v + '-' + r.arg };   // kartu dan obat dibuka di halaman Alat
+  if (DI_ALAT.indexOf(r.v) >= 0) r = { v: 'alat', arg: r.v + '-' + r.arg };
   if (hal && hal.v === r.v && hal.arahkan) { hal.arahkan(r.arg); gambarRel(); return; }
   if (hal && hal.v === 'beranda' && r.v === 'beranda') { tutupSemuaLembar(); tutupToast(); return; }   // memilih menu saat terkunci: beranda tetap di tempat, password muncul di atasnya
   let m;

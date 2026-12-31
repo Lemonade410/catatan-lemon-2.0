@@ -16,6 +16,18 @@ export const SINGKATAN = [
   ['TDS', 'tekanan darah sistolik'], ['TEE', 'ekokardiografi lewat esofagus'], ['TIK', 'tekanan intrakranial'], ['TIMI', 'skor risiko SKA'], ['TT', 'vaksin tetanus toksoid'], ['VAR', 'vaksin antirabies'],
   ['VTP', 'ventilasi tekanan positif'], ['WPW', 'sindrom Wolff-Parkinson-White']
 ];
-const lolos = s => s.replace(/[-/]/g, '\\$&'), POLA = SINGKATAN.map(x => [new RegExp('(?:^|[^A-Za-z0-9])' + lolos(x[0]) + '(?![A-Za-z0-9])'), x]);
+/* Yang muncul di topik EKG */
+export const SINGKATAN_EKG = [
+  ['AIVR', 'irama idioventrikular yang dipercepat'], ['ARVC', 'kardiomiopati aritmogenik ventrikel kanan'], ['AV', 'atrioventrikular'], ['AVNRT', 'takikardia reentri di nodus AV'], ['AVRT', 'takikardia reentri lewat jalur aksesori'], ['AVSD', 'defek septum atrioventrikular'],
+  ['BBB', 'blok berkas cabang'], ['CPVT', 'VT polimorfik katekolaminergik'], ['DCM', 'kardiomiopati dilatasi'], ['DHP', 'dihidroartemisinin-piperakuin'], ['HCM', 'kardiomiopati hipertrofik'], ['ICD', 'defibrilator yang ditanam'], ['LAD', 'arteri descenden anterior kiri'],
+  ['LAE', 'pembesaran atrium kiri'], ['LAFB', 'blok fasikulus anterior kiri'], ['LBBB', 'blok berkas cabang kiri'], ['LCx', 'arteri sirkumfleksa kiri'], ['LGL', 'sindrom Lown-Ganong-Levine'], ['LMCA', 'arteri koroner kiri utama'], ['LPFB', 'blok fasikulus posterior kiri'],
+  ['LQTS', 'sindrom QT panjang bawaan'], ['LV', 'ventrikel kiri'], ['LVH', 'hipertrofi ventrikel kiri'], ['MAT', 'takikardia atrium multifokal'], ['OMI', 'infark karena oklusi koroner'], ['PAC', 'ekstrasistol atrium'], ['PEA', 'aktivitas listrik tanpa nadi'], ['PJC', 'ekstrasistol junctional'],
+  ['PP', 'jarak P ke P'], ['PRWP', 'progresi gelombang R yang buruk'], ['PVC', 'ekstrasistol ventrikel'], ['QTc', 'QT yang dikoreksi dengan laju'], ['RAE', 'pembesaran atrium kanan'], ['RBBB', 'blok berkas cabang kanan'], ['RCA', 'arteri koroner kanan'], ['RJP', 'resusitasi jantung paru'],
+  ['RP', 'jarak R ke P sesudahnya'], ['RR', 'jarak R ke R'], ['RVH', 'hipertrofi ventrikel kanan'], ['RVOT', 'alur keluar ventrikel kanan'], ['SA', 'sinoatrial'], ['SVT', 'takikardia supraventrikular'], ['TCA', 'antidepresan trisiklik'], ['TP', 'garis dasar dari akhir T ke awal P'], ['TSH', 'hormon perangsang tiroid'],
+  ['VF', 'fibrilasi ventrikel'], ['VSD', 'defek septum ventrikel'], ['VT', 'takikardia ventrikel']
+];
+const lolos = s => s.replace(/[-/]/g, '\\$&'), pola = L => L.map(x => [new RegExp('(?:^|[^A-Za-z0-9])' + lolos(x[0]) + '(?![A-Za-z0-9])'), x]), POLA = pola(SINGKATAN);
+const POLA_EKG = pola(SINGKATAN_EKG.concat(SINGKATAN.filter(x => !SINGKATAN_EKG.some(y => y[0] === x[0]))).sort((a, b) => a[0].localeCompare(b[0], 'id')));
 // Singkatan yang ada di satu teks, menurut abjad
 export const singkatanDi = teks => POLA.filter(x => x[0].test(teks)).map(x => x[1]);
+export const singkatanEkg = teks => POLA_EKG.filter(x => x[0].test(teks)).map(x => x[1]);

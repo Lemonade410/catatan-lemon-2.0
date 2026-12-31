@@ -47,7 +47,7 @@ const teksWA = e => {
 };
 const judulLitfl = l => { const t = EKG.find(x => x.l === l); return 'topik ' + (t ? t.n : l); };
 export function isiTopik(e) {
-  const S = singkatanEkg(semuaTeks(e)), sumber = (e.ck === 1 ? [['LITFL, halaman topik ini', LITFL + e.l + '/']] : e.ck ? [['LITFL, ' + judulLitfl(e.ck), LITFL + e.ck + '/']] : []).concat((e.s || []).map(k => SUMBER_EKG[k])), taut = (href, t) => h('a', { class: 'pil', href }, t);
+  const S = singkatanEkg(semuaTeks(e)), sumber = [].concat(e.ck || []).map(c => (c === 1 ? ['LITFL, halaman topik ini', LITFL + e.l + '/'] : ['LITFL, ' + judulLitfl(c), LITFL + c + '/'])).concat((e.s || []).map(k => SUMBER_EKG[k])), taut = (href, t) => h('a', { class: 'pil', href }, t);
   return h('div', { class: 'alat ek' },
     h('div', null, e.aw ? h('p', { class: 'ek-segera' }, ikon('awas', 18), 'Perlu tindakan segera') : null, h('p', { class: 'ek-inti' }, e.i), !S.length ? null : S.length > 9 ? lipat('Singkatan di topik ini', false, h('dl', { class: 'istilah' }, S.map(x => h('div', null, h('dt', null, x[0]), h('dd', null, x[1]))))) : h('p', { class: 'ket ket--singkatan' }, S.map(x => x[0] + ' = ' + x[1]).join('; ') + '.')),
     gambar(e), tabel(e.tb), tabel(e.tb2), bagian(e.tb ? 'Selain itu' : 'Ciri di EKG', e.c), bagian('Jangan terkecoh', e.j), bagian('Di IGD', e.t, 'ek-b--igd'),

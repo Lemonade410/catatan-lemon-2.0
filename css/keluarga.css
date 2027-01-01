@@ -1,0 +1,66 @@
+/* Halaman keluarga pasien (edukasi/). Kertas putih di atas alas pink, seperti aplikasinya, dengan huruf lebih besar. Sesudah dasar.css dan animasi.css. */
+html { height: auto; scroll-behavior: smooth; }
+.kg { height: auto; min-height: 100%; overflow: visible; background: var(--alas); }
+.kg-kop, .kg-isi { max-width: 720px; margin: 0 auto; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+.kg-kop { padding-block: calc(14px + var(--aman-t)) 0; font-family: var(--fj); font-weight: 800; }
+.kg-isi { padding-bottom: calc(32px + var(--aman-b)); zoom: var(--skala, 1); }
+.kg-isi:focus { outline: none; }
+.kg-sapa { margin: 10px 0 14px; font-size: 27px; }
+.kg-alat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.kg-alat .tb { background: var(--kertas); border-color: var(--alas-g); }
+.kg-daftar { margin-bottom: 14px; padding: 14px 18px 8px; border-radius: 18px; background: var(--kertas); }
+.kg-daftar ol { counter-reset: n; margin-top: 4px; }
+.kg-daftar li { counter-increment: n; }
+.kg-daftar a { display: flex; gap: 10px; padding: 11px 0; font-size: 17px; font-weight: 650; line-height: 1.35; }
+.kg-daftar a::before { content: counter(n) '.'; }
+.kg-daftar li + li { border-top: 1px solid var(--garis); }
+.kg-topik { margin-bottom: 14px; padding: 20px 18px 10px; border-radius: 18px; background: var(--kertas); scroll-margin-top: 12px; }
+.kg-topik > h2 { font-size: 25px; }
+.kg-label { margin-top: 6px; font-size: 15px; color: var(--tinta-2); }
+.kg-an { margin: 16px 0 20px; }
+.kg-an > .ket { margin-top: 12px; }
+.kg-an .an-pg { margin-inline: -8px; }
+.kg-teks { font-size: 17.5px; }
+.kg-teks .bacaan { gap: 10px; line-height: 1.58; }
+.kg-teks .bacaan ul, .kg-teks .bacaan ol { gap: 8px; }
+.kg-teks .bacaan li { padding-left: 20px; }
+.kg-teks .bacaan ol > li { padding-left: 30px; }
+.kg-antar { margin: 12px 0 18px; padding: 14px 16px; border-radius: 12px; background: var(--sakura-2); color: var(--sakura-t); }
+.kg-b { border-top: 1.5px solid var(--garis); }
+.kg-b > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 10px 2px; cursor: pointer; list-style: none; }
+.kg-b > summary::-webkit-details-marker { display: none; }
+.kg-b > summary h3, .kg-segera h3 { font-size: 19px; text-wrap: balance; }
+.kg-b > summary .ikon { transition: transform .16s var(--licin); }
+.kg-b[open] > summary .ikon { transform: rotate(180deg); }
+.kg-b > .bacaan { padding: 0 2px 20px; }
+.kg-segera { margin: 4px 0 16px; padding: 16px; border: 2.5px solid var(--bahaya); border-radius: 14px; }
+.kg-b + .kg-segera { margin-top: 16px; }
+.kg-segera h3 { display: flex; gap: 10px; margin-bottom: 10px; color: var(--bahaya); }
+.kg-segera .bacaan ul > li::before { background: var(--bahaya); }
+.kg-kaki { padding: 8px 6px; font-size: 15px; line-height: 1.5; color: var(--tinta-2); text-wrap: pretty; }
+.kg-pesan { margin-top: 16px; padding: 28px 20px; border-radius: 18px; background: var(--kertas); font-size: 17px; text-wrap: pretty; }
+.kg-pesan h1 { margin-bottom: 8px; }
+.kg-pesan .tb { margin-top: 16px; }
+.kg-cetak { display: none; }
+@media (min-width: 600px) { .kg-topik { padding: 28px 30px 16px; } .kg-daftar { padding-inline: 30px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+
+@media print {
+  :root { color-scheme: light; }
+  .kg { background: none; }
+  .kg-isi { max-width: none; padding: 0; zoom: 1; }
+  .kg-kop, .kg-alat, .kg-daftar, .kg-an, .lewati { display: none !important; }
+  .kg-sapa { margin-top: 0; }
+  .kg-topik { padding: 0; margin-bottom: 18pt; }
+  .kg-topik > h2 { padding-bottom: 3pt; border-bottom: 1.5pt solid #000000; }
+  .kg-teks { font-size: 11.5pt; }
+  .kg-antar { padding: 0 0 0 10pt; border-left: 3pt solid #000000; border-radius: 0; background: none; color: #000000; }
+  .kg-b > summary { min-height: 0; padding: 7pt 0 3pt; }
+  .kg-b > summary .ikon { display: none; }
+  .kg-b > .bacaan { padding-bottom: 7pt; }
+  .kg-b > summary h3, .kg-segera h3 { font-size: 12.5pt; }
+  .kg-segera { border-color: #000000; break-inside: avoid; }
+  .kg-segera h3 { color: #000000; }
+  .kg-cetak { display: flex; align-items: center; gap: 14pt; margin: 8pt 0 14pt; padding: 8pt; border: 1pt solid #000000; break-inside: avoid; }
+  .kg-cetak svg { flex: none; width: 3.4cm; height: 3.4cm; }
+}

@@ -32,7 +32,7 @@ export function buat(arg) {
   function gambarDaftar() {
     const q = normTeks(cari.value).trim(), cocok = t => !q || q.split(' ').every(w => t.indexOf(w) >= 0), sr = D.alat._saring || '', boleh = id => !sr || sr === id;
     for (const b of saring.children) b.setAttribute('aria-pressed', sr === b.dataset.k ? 'true' : 'false');
-    const A = ALAT.filter(a => (sr === 'obat' ? ALAT_OBAT.indexOf(a.id) >= 0 : sr === 'ekg' ? a.id === 'ekg' : sr === 'hitung' ? a.id !== 'ekg' : !sr) && cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), kk = K ? K.filter(k => cocok(k.cari)) : [];
+    const A = ALAT.filter(a => (sr === 'obat' ? ALAT_OBAT.indexOf(a.id) >= 0 : sr === 'ekg' ? a.id === 'ekg' || a.id === 'irama' : sr === 'hitung' ? a.id !== 'ekg' && !a.gerak : !sr) && cocok(normTeks(a.nama + ' ' + a.ket + ' ' + a.kata))), kk = K ? K.filter(k => cocok(k.cari)) : [];
     const brs = k => tautan('#kartu-' + k.kode, k.jenis === 'obat' ? 'obat' : k.jenis === 'tabel' ? 'tugas' : k.jenis === 'istilah' ? 'edukasi' : 'kartu', k.judul, k.kat, kini === 'kartu-' + k.kode);
     const G = (j, L) => (L.length ? h('section', null, h('h2', null, j), h('ul', { class: 'al-kartu' }, L.map(brs))) : null), smt = !q && !sr && K ? K.filter(k => setelan.sematan.indexOf(k.kode) >= 0) : [];
     const gl = boleh('guideline') ? kk.filter(k => k.jenis === 'tabel') : [], ist = boleh('guideline') ? kk.filter(k => k.jenis === 'istilah') : [], skor = boleh('skor') ? kk.filter(k => k.jenis === 'skor') : [], ob = boleh('obat') ? kk.filter(k => k.jenis === 'obat') : [];

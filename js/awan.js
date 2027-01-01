@@ -4,7 +4,7 @@
    Catatan pasien, lapor bayi, dan tugas TIDAK PERNAH lewat sini. Tanpa akun atau tanpa izin, aplikasi tetap jalan dari salinan bawaan. */
 import { setelan, terapkanSetelan, saatSetelan, gabungSetelan, samaIsi, inti } from './setelan.js';
 import { K, laci } from './simpan.js';
-import { bacaEdukasi } from './mesin/edukasi.js';
+import { bacaEdukasi, ambilDoc, DOC_EDUKASI } from './mesin/edukasi.js';
 import { bacaKartu } from './mesin/kartu.js';
 
 const pakai = nama => { try { return globalThis.claude && typeof claude.use === 'function' ? Promise.resolve(claude.use(nama)).catch(() => null) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } };
@@ -66,7 +66,7 @@ export async function mulaiAwan() {
    Di claude.ai lewat konektor Drive. Di luar itu Doc Edukasi dibaca langsung, karena terbuka untuk siapa pun yang punya link.
    Doc skor tidak terbuka, jadi kodenya hanya ditulis di index.html versi claude.ai (meta lemon:doc-skor) */
 const metaSkor = document.querySelector('meta[name="lemon:doc-skor"]');
-const DOC = { edukasi: '1AyET84U41gIyqgeETsk2LInUGrrTgZJ8WKjZtTAw0Po', kartu: metaSkor ? metaSkor.content : '' };
+const DOC = { edukasi: DOC_EDUKASI, kartu: metaSkor ? metaSkor.content : '' };
 const diClaude = !!(globalThis.claude && typeof claude.use === 'function');
 export const bisaUlang = nama => !!DOC[nama] && (diClaude || nama === 'edukasi');
 function teksDari(r) {
@@ -82,17 +82,8 @@ const KATA = {
   selection_required: 'ada lebih dari satu Google Drive di akun ini, pilih salah satu dulu', not_in_manifest: 'Google Drive belum diizinkan untuk halaman ini', consent_required: 'Google Drive belum diizinkan untuk halaman ini', approval_required: 'pembacaan Doc belum disetujui',
   blocked_by_policy: 'pembacaan Doc tidak tersedia untuk halaman ini', tool_error: 'Doc tidak bisa dibuka dengan akun ini', rate_limited: 'terlalu sering, coba lagi sebentar lagi', response_too_large: 'isi Doc terlalu besar untuk dibaca dari sini'
 };
-async function bacaLangsung(id) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
-  let r, x;
-  try { r = await fetch('https://docs.google.com/document/d/' + id + '/export?format=md', { cache: 'no-store', credentials: 'omit', signal: ctl.signal }); x = await r.text(); }
-  catch (e) { throw new Error(e && e.name === 'AbortError' ? 'Doc terlalu lama menjawab' : 'Doc tidak bisa dihubungi, periksa internet'); }
-  finally { clearTimeout(t); }
-  if (!r.ok || /^\s*</.test(x)) throw new Error('Doc belum dibuka untuk siapa pun yang punya link');
-  return x;
-}
 async function bacaDoc(id) {
-  if (!diClaude) return bacaLangsung(id);
+  if (!diClaude) return ambilDoc(id);
   const mcp = await batas(pakai('mcp'), 25000).catch(() => null);
   if (!mcp) throw new Error('Google Drive tidak tersedia di sini');
   let r;

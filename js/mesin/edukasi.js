@@ -1,8 +1,20 @@
-/* Doc "Edukasi Pasien dan Keluarga" (markdown) -> daftar topik. Aturan baca sama dengan halaman edukasi yang lama,
-   supaya kode topik di QR tetap cocok. */
+/* Doc "Edukasi Pasien dan Keluarga" (markdown) -> daftar topik. Dipakai menu Edukasi dan halaman keluarga (js/keluarga.js).
+   Kode topik ada di QR yang sudah dicetak, jadi jangan diganti. */
 import { normTeks } from './teks.js';
 
-export const HALAMAN = 'https://lemonade410.github.io/catatan-lemon/edukasi/';
+// Alamat tetap, bukan dihitung dari halaman ini: yang dibuka keluarga harus selalu halaman yang terbuka untuk umum
+export const HALAMAN = 'https://lemonade410.github.io/catatan-lemon-2.0/edukasi/';
+export const DOC_EDUKASI = '1AyET84U41gIyqgeETsk2LInUGrrTgZJ8WKjZtTAw0Po';
+// Isi Doc yang terbuka untuk siapa pun yang punya link, sebagai markdown
+export async function ambilDoc(id, ms) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 15000);
+  let r, x;
+  try { r = await fetch('https://docs.google.com/document/d/' + id + '/export?format=md', { cache: 'no-store', credentials: 'omit', signal: ctl.signal }); x = await r.text(); }
+  catch (e) { throw new Error(e && e.name === 'AbortError' ? 'Doc terlalu lama menjawab' : 'Doc tidak bisa dihubungi, periksa internet'); }
+  finally { clearTimeout(t); }
+  if (!r.ok || /^\s*</.test(x)) throw new Error('Doc belum dibuka untuk siapa pun yang punya link');
+  return x;
+}
 const LABEL = { 'status kurasi': 'status', 'kode topik': 'kode', untuk: 'untuk', ringkasan: 'ringkas', 'kata kunci': 'kata' };
 const rapikan = md => String(md || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n').map(l => {
   l = l.replace(/\s+$/, '').replace(/^(>\s?)+(?=\s*(?:[*-]|\d+\\?\.)\s)/, '');
@@ -40,7 +52,14 @@ export function bacaEdukasi(md) {
   tutup();
   return out;
 }
-export const tautan = (ids, cetak) => HALAMAN + '?t=' + ids.join(',') + (cetak ? '&cetak=1' : '');
+// a: kode animasi dari js/animasi/daftar.js, kosong = bawaan
+export const tautan = (ids, a, cetak) => HALAMAN + '?t=' + ids.join(',') + (a ? '&a=' + a : '') + (cetak ? '&cetak=1' : '');
+// Isi satu topik dibagi per judul: [{ judul, bahaya, isi }]. Yang pertama tanpa judul = pengantar. bahaya: kapan harus segera mencari pertolongan
+export function bagianTopik(t) {
+  const L = [{ judul: '', bahaya: false, isi: [] }];
+  t.isi.forEach(x => { if (x.j) L.push({ judul: x.j, bahaya: /^(?:segera\b|kapan harus ke igd)/i.test(x.j), isi: [] }); else L[L.length - 1].isi.push(x); });
+  return L.filter(b => b.judul || b.isi.length);
+}
 // Topik yang kata kuncinya (kata utuh) ada di diagnosis atau plan
 export function saranEdukasi(T, teks) {
   const t = normTeks(teks);

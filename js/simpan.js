@@ -13,7 +13,6 @@ export const laci = {
   tulis(k, v) { const s = JSON.stringify(v); try { localStorage.setItem(k, s); memori.delete(k); return true; } catch (e) { memori.set(k, s); return false; } },
   hapus(k) { memori.delete(k); try { localStorage.removeItem(k); } catch (e) { /* tidak tersedia */ } }
 };
-export const bisaSimpan = (() => { try { localStorage.setItem(AWAL + 'uji', '1'); localStorage.removeItem(AWAL + 'uji'); return true; } catch (e) { return false; } })();
 export const bisaSandi = !!(globalThis.crypto && crypto.subtle && crypto.getRandomValues && globalThis.TextEncoder);
 
 /* Satu kunci data acak yang dibungkus terpisah oleh dua password, jadi mode biasa dan ringkas membuka catatan yang sama.
@@ -45,7 +44,7 @@ export async function cobaPassword(pw) {
 
 /* ---------- Bentuk data ---------- */
 export const bedBaru = nama => ({ id: uid('b'), nama, ed: false, t: '', raw: [], tp: null, lab: [], poli: [], alat: {}, wa: null, soap: null, ubah: 0 });
-export function dataBaru() { const b = bedBaru('Bed 1'); return { v: 1, seq: 1, aktif: b.id, bed: [b], bayi: [], bayiAktif: null, tugas: [], edu: [], alat: {} }; }
+export function dataBaru() { const b = bedBaru('Bed 1'); return { v: 1, seq: 1, aktif: b.id, bed: [b], bayi: [], bayiAktif: null, tugas: [], edu: [], anim: {}, alat: {} }; }
 const teks = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const objek = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 function rapikan(x, bayiBaru) {
@@ -62,6 +61,7 @@ function rapikan(x, bayiBaru) {
   d.bayiAktif = d.bayi.some(b => b.id === x.bayiAktif) ? x.bayiAktif : d.bayi[0] ? d.bayi[0].id : null;
   d.tugas = Array.isArray(x.tugas) ? x.tugas.filter(t => t && clean(t.isi)).slice(-MAKS_TUGAS).map(t => ({ id: String(t.id || uid('t')), isi: teks(t.isi, MAKS_ISI_TUGAS), selesai: +t.selesai || 0, konsul: +t.konsul || 0, advis: +t.advis || 0, jam: /^\d{2}:\d{2}$/.test(t.jam || '') ? t.jam : '', dibuat: +t.dibuat || Date.now() })) : [];
   d.edu = Array.isArray(x.edu) ? x.edu.filter(e => typeof e === 'string').slice(0, 25) : [];
+  d.anim = Object.fromEntries(Object.entries(objek(x.anim)).filter(([k, v]) => /^[a-z0-9-]{1,40}$/.test(k) && v && typeof v === 'object').slice(0, 30).map(([k, v]) => [k, { o: objek(v.o), ikut: typeof v.ikut === 'boolean' ? v.ikut : null }]));   // pilihan di animasi edukasi, dan apakah ikut ke halaman keluarga
   d.alat = objek(x.alat);
   return d;
 }

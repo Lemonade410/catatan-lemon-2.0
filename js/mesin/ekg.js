@@ -59,7 +59,7 @@ function halus(T) {
 const bukit = (x, a) => (x <= 0 || x >= 1 ? 0 : a * Math.sin(Math.PI * x) ** 2);
 
 /* ---------- Jejak ---------- */
-const DT = 4;
+export const DT = 4;   // ms per titik
 export const qtDari = rr => Math.round(400 * Math.sqrt(Math.min(rr, 1300) / 1000) / 5) * 5;
 function tambahP(Y, t0, o) {
   const w = o.pw || (o.pm ? 130 : 95), a = o.p || 0;
@@ -143,7 +143,7 @@ export const gerigi = (a, siklus, geser) => t => { const x = (((t + (geser || 0)
 /* ---------- SVG ---------- */
 const r2 = v => String(Math.round(v * 100) / 100);
 // Titik yang tidak mengubah garis dibuang (Ramer-Douglas-Peucker)
-function ringkas(P, eps) {
+export function ringkas(P, eps) {
   const ambil = new Uint8Array(P.length), S = [[0, P.length - 1]];
   ambil[0] = ambil[P.length - 1] = 1;
   while (S.length) {

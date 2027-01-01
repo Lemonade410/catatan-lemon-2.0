@@ -11,8 +11,9 @@ export const ALAT = [
   { id: 'lab', nama: 'Hasil lab', ket: 'Tempel dari SIMRS, lab serial, lab luar', ikon: 'lab', kata: 'laboratorium simrs serial hb leukosit luar', muat: () => import('./a-lab.js') },
   { id: 'poli', nama: 'Riwayat poli', ket: 'Diagnosis dan resep kunjungan sebelumnya', ikon: 'poli', kata: 'resep obat rutin dpjp kontrol', muat: () => import('./a-poli.js') },
   { id: 'ginjal', nama: 'Fungsi ginjal', ket: 'CKD-EPI, Cockcroft-Gault, Schwartz', ikon: 'ginjal', kata: 'egfr crcl kreatinin ckd klirens', muat: () => import('./a-ginjal.js') },
+  { id: 'elektrolit', nama: 'Elektrolit', ket: 'Na koreksi, osmolalitas, anion gap, Ca koreksi', ikon: 'lab', kata: 'natrium koreksi osmolalitas osmolaritas anion gap kalsium albumin kad shh asidosis hiponatremia', muat: () => import('./a-elektrolit.js') },
   { id: 'gizi', nama: 'Status gizi anak', ket: 'WHO 2006, WHO 2007, CDC 2000', ikon: 'timbang', kata: 'bb tb imt zscore waterlow bbi kalori stunting', muat: () => import('./a-gizi.js') },
-  { id: 'hitung', nama: 'Hitung cepat', ket: 'Usia kehamilan, IMT, BB ideal, MAP, Brinkman', ikon: 'hitung', kata: 'hpht hpl usia kehamilan imt bmi map brinkman rokok devine', muat: () => import('./a-hitung.js') },
+  { id: 'hitung', nama: 'Hitung cepat', ket: 'Usia kehamilan, IMT, BB ideal, MAP, QTc', ikon: 'hitung', kata: 'hpht hpl qt qtc bazett fridericia usia kehamilan imt bmi map brinkman rokok devine', muat: () => import('./a-hitung.js') },
   { id: 'syok', nama: 'Empat tipe syok', ket: 'Apa yang rusak dan kenapa obatnya beda', ikon: 'main', gerak: true, kata: 'animasi syok shock hipovolemik kardiogenik distributif obstruktif sepsis svr pcwp tamponade', muat: gerak('tipe-syok') },
   { id: 'stroke', nama: 'Lokasi stroke', ket: 'Ketuk daerah otaknya, lihat defisitnya', ikon: 'main', gerak: true, kata: 'animasi stroke lokasi topis defisit mca aca pca lakunar talamus pons wallenberg weber serebelum afasia neglect', muat: gerak('lokasi-stroke') }
 ];

@@ -1,19 +1,21 @@
-/* Edukasi: pilih satu atau beberapa materi, putar animasinya di depan keluarga, lalu tampilkan QR supaya bisa dibuka lagi di HP mereka. */
-import { h, isi, ikon, tombol, toast, lembar, salin, susunBacaan, tombolBeranda } from '../ui.js';
+/* Edukasi: baca materinya sendiri, putar animasinya di depan keluarga, atau centang beberapa materi lalu tampilkan QR supaya bisa dibuka lagi di HP mereka.
+   Ketuk judul = baca. Di HP bacaannya selayar penuh; di komputer muncul di kanan daftar, susunannya sama dengan halaman Alat. */
+import { $, h, isi, ikon, tombol, toast, lembar, salin, susunBacaan, tombolBeranda, layarHP, pembatas } from '../ui.js';
 import { S, simpan } from '../simpan.js';
 import { teksBed } from '../setelan.js';
 import { ringkas } from '../mesin/catatan.js';
-import { saranEdukasi, tautan, kategori } from '../mesin/edukasi.js';
+import { saranEdukasi, tautan, kategori, bagianTopik } from '../mesin/edukasi.js';
 import { muatEdukasi, muatUlang, muatDiam } from '../awan.js';
 import { normTeks, cap, tglText } from '../mesin/teks.js';
 import { animasiTopik, animasiDari, kodeAnimasi } from '../animasi/daftar.js';
 import { pemutar, rapikanPilihan } from '../animasi/pemutar.js';
 import { gambarQR } from '../qr.js';
+import { guidelineTopik } from '../data/sambung.js';
 
 const ADA_ANIMASI = '_an';   // saringan "Ada animasi" di deretan bidang
-export function buat() {
-  const D = S.data, cari = h('input', { class: 'in', type: 'search', placeholder: 'Cari materi, mis. diare', 'aria-label': 'Cari materi', autocomplete: 'off', enterkeyhint: 'search' }), kotak = h('div', { class: 'ed-isi' }), bar = h('div', { class: 'ed-bar', hidden: true }), saran = h('div', { class: 'ed-saran', hidden: true });
-  let T = null, per = '', galat = '', memuat = false, kat = '';
+export function buat(arg) {
+  const D = S.data, cari = h('input', { class: 'in', type: 'search', placeholder: 'Cari materi, mis. diare', 'aria-label': 'Cari materi', autocomplete: 'off', enterkeyhint: 'search' }), kotak = h('div', { class: 'ed-isi' }), daftar = h('div', { class: 'al-daftar' }), rinci = h('section', { class: 'al-rinci', 'aria-live': 'off' }), bar = h('div', { class: 'ed-bar', hidden: true }), saran = h('div', { class: 'ed-saran', hidden: true });
+  let T = null, per = '', galat = '', memuat = false, kat = '', kini = arg || '', gulir = 0, GL = null;   // kini: kode topik yang dibaca, GL: judul kartu guideline
   const pilih = () => D.edu, nm = id => { const t = T.find(x => x.id === id); return t ? t.judul : id; };
   const ganti = id => { const i = pilih().indexOf(id); if (i >= 0) pilih().splice(i, 1); else pilih().push(id); simpan(); gambar(); };
   function gambarSaran() {
@@ -34,9 +36,9 @@ export function buat() {
   function baris(t, belum) {
     const on = pilih().indexOf(t.id) >= 0, a = animasiTopik(t.id);
     return h('li', { class: on ? 'ed-on' : null },
-      h('label', { class: 'ed-cek' }, h('input', { type: 'checkbox', checked: on, onchange: () => ganti(t.id) }), h('span', null, h('b', null, t.judul), h('small', null, t.ringkas), belum !== T.length && !t.kurasi ? h('em', null, 'belum dikurasi') : null)),
-      a ? h('button', { type: 'button', class: 'ed-main', 'aria-label': 'Putar animasi ' + a.nama, title: 'Putar animasi', onclick: () => putar(a, t.id) }, ikon('main')) : null,
-      tombol('Baca', () => baca(t), { kelas: 'tb--polos', label: 'Baca ' + t.judul }));
+      h('label', { class: 'ed-cek', title: 'Pilih untuk QR' }, h('input', { type: 'checkbox', checked: on, 'aria-label': 'Pilih ' + t.judul + ' untuk QR', onchange: () => ganti(t.id) })),
+      h('a', { class: 'al-a ed-a', href: '#edukasi-' + t.id, 'aria-current': kini === t.id ? 'page' : null }, h('span', null, h('b', null, t.judul), h('small', null, t.ringkas), belum !== T.length && !t.kurasi ? h('em', null, 'belum dikurasi') : null)),
+      a ? h('button', { type: 'button', class: 'ed-main', 'aria-label': 'Putar animasi ' + a.nama, title: 'Putar animasi', onclick: () => putar(a, t.id) }, ikon('main')) : null);
   }
   function gambar() {
     if (!T) { isi(kotak, h('p', { class: 'kosong-besar' }, galat || 'Memuat materi…', galat ? h('button', { type: 'button', class: 'taut', onclick: mulai }, 'Coba lagi') : null)); return; }
@@ -52,11 +54,35 @@ export function buat() {
 
   /* ---------- Baca dan putar ---------- */
   const polos = t => [ '*' + t.judul + '*' ].concat(t.isi.map(x => (x.j ? '\n*' + x.j + '*' : (x.d != null ? (x.n ? x.n + '. ' : '- ') + x.d : x.p).replace(/\*\*([^*]+)\*\*/g, '*$1*')))).join('\n');
-  function baca(t) {
-    const on = () => pilih().indexOf(t.id) >= 0, a = animasiTopik(t.id);
-    const b = tombol(on() ? 'Batal pilih' : 'Pilih materi', () => { ganti(t.id); L.tutup(); }, { kelas: 'tb--utama' });
-    const L = lembar(t.judul, [t.kurasi ? null : h('p', { class: 'awas' }, 'Belum dikurasi.'), a ? tombol('Putar animasi', () => { L.tutup('senyap'); putar(a, t.id); }, { ikon: 'main', kelas: 'ed-putar' }) : null, susunBacaan(t.isi)], { bentuk: 'laci', kaki: [tombol('Salin teks', () => salin(polos(t), t.judul + ' tersalin'), { ikon: 'salin' }), b] });
+  function gambarBaca() {
+    const t = T && T.find(x => x.id === kini), a = t && animasiTopik(t.id), G = t && GL ? guidelineTopik(t.id).filter(k => GL.has(k)) : [], jd = h('h2', { tabindex: '-1' }, t ? t.judul : T ? 'Tidak ditemukan' : 'Memuat materi…');
+    isi(rinci, h('div', { class: 'al-kop' }, h('a', { class: 'tb tb--ikon tb--polos al-balik', href: '#edukasi', 'aria-label': 'Semua materi' }, ikon('kiri')), jd, h('a', { class: 'tb tb--ikon tb--polos al-tutup', href: '#edukasi', 'aria-label': 'Tutup ' + jd.textContent, title: 'Tutup, kembali ke daftar' }, ikon('tutup'))),
+      t ? h('article', { class: 'ed-baca' },
+        t.kurasi ? null : h('p', { class: 'awas' }, 'Belum dikurasi.'),
+        h('div', { class: 'pils' }, a ? tombol('Putar animasi', () => putar(a, t.id), { ikon: 'main' }) : null, tombol('QR untuk keluarga', () => beriQR(t.id), { ikon: 'qr' }), tombol('Salin teks', () => salin(polos(t), t.judul + ' tersalin'), { ikon: 'salin' })),
+        G.length ? h('div', { class: 'ed-gl' }, h('p', { class: 'ket' }, 'Guideline terkait, untuk dokter'), h('ul', null, G.map(k => h('li', null, h('a', { href: '#kartu-' + k }, GL.get(k)))))) : null,
+        h('div', { class: 'ed-teks' }, bagianTopik(t).map(b => h('section', { class: b.bahaya ? 'ed-segera' : null }, b.judul ? h('h3', null, b.bahaya ? ikon('awas') : null, b.judul) : null, susunBacaan(b.isi)))))
+        : T ? h('p', { class: 'kosong-besar' }, 'Materi ini tidak ada di Doc. ', h('a', { href: '#edukasi' }, 'Lihat semua')) : galat ? h('p', { class: 'kosong-besar' }, galat, h('button', { type: 'button', class: 'taut', onclick: mulai }, 'Coba lagi')) : null);
+    return jd;
   }
+  function buka(kode) {
+    const dulu = kini, hp = layarHP(), wadah = hp ? $('#isi') : daftar;
+    if (kode && !el.dataset.arg) gulir = wadah.scrollTop;   // letak daftar diingat, supaya kembali ke tempat yang sama
+    kini = kode || '';
+    el.dataset.arg = kini ? '1' : '';
+    gambar();
+    if (!kini) {
+      isi(rinci); wadah.scrollTop = gulir;
+      const asal = dulu && $('.ed-a[href="#edukasi-' + dulu + '"]', kotak);
+      if (asal) asal.focus({ preventScroll: true });
+      return;
+    }
+    const jd = gambarBaca(), on = $('.ed-a[aria-current]', kotak);
+    if (on && !hp) on.scrollIntoView({ block: 'nearest' });
+    (hp ? $('#isi') : rinci).scrollTop = 0;
+    jd.focus({ preventScroll: true });
+  }
+  const beriQR = id => { if (pilih().indexOf(id) < 0) { pilih().push(id); simpan(); gambar(); } tampilQR(); };
   // Pilihan animasi diingat per topik: sisi dan luas perdarahan, tempat selang, dan seterusnya
   const catat = topik => D.anim[topik] || (D.anim[topik] = { o: {}, ikut: null });
   const pilihan = (a, A, topik) => rapikanPilihan(A, Object.assign({}, A.awal, a.awal && a.awal[topik], (D.anim[topik] || {}).o));
@@ -67,8 +93,8 @@ export function buat() {
     if (S.terkunci || !kotak.isConnected) return;
     const P = pemutar(A, { dokter: true, navLuar: true, pilih: pilihan(a, A, topik), saatPilih: o => { catat(topik).o = o; simpan(); } }), t = T.find(x => x.id === topik);
     const L = lembar(a.nama, [P.el, sesudah ? null : h('div', { class: 'pils' },
-      tombol('QR untuk keluarga', () => { if (pilih().indexOf(topik) < 0) pilih().push(topik); catat(topik).ikut = true; simpan(); L.tutup('senyap'); gambar(); tampilQR(); }, { ikon: 'qr' }),
-      t ? tombol('Baca materi', () => { L.tutup('senyap'); baca(t); }, { ikon: 'edukasi' }) : null)],
+      tombol('QR untuk keluarga', () => { catat(topik).ikut = true; simpan(); L.tutup('senyap'); beriQR(topik); }, { ikon: 'qr' }),
+      t && kini !== topik ? h('a', { class: 'tb', href: '#edukasi-' + topik, onclick: () => L.tutup('senyap') }, ikon('edukasi'), h('span', null, 'Baca materi')) : null)],
     { bentuk: 'laci', kelas: 'lembar--an', kaki: [P.nav], saatTutup: () => { P.tutup(); if (sesudah) sesudah(); } });
   }
 
@@ -98,15 +124,19 @@ export function buat() {
     memuat = true; gambar();
     try { const x = await muatUlang('edukasi'); T = x.topik; per = x.per; toast('Materi dimuat ulang dari Doc'); } catch (e) { toast('Belum bisa memuat ulang: ' + e.message + '. Materi yang ada tetap dipakai.', { galat: true }); }
     memuat = false;
-    if (kotak.isConnected) gambar();
+    if (kotak.isConnected) { gambar(); if (kini) gambarBaca(); }
   }
-  const pasang = x => { T = x.topik; per = x.per; if (S.terkunci || !kotak.isConnected) return; D.edu = D.edu.filter(id => T.some(t => t.id === id)); gambar(); };
+  const pasang = x => { T = x.topik; per = x.per; if (S.terkunci || !kotak.isConnected) return; D.edu = D.edu.filter(id => T.some(t => t.id === id)); gambar(); if (kini) gambarBaca(); };
   function mulai() {
     galat = '';
-    muatEdukasi().then(x => { pasang(x); return muatDiam(); }, () => { galat = 'Materi tidak termuat. '; if (kotak.isConnected) gambar(); }).then(x => { if (x) pasang(x); });
+    muatEdukasi().then(x => { pasang(x); return muatDiam(); }, () => { galat = 'Materi tidak termuat. '; if (kotak.isConnected) { gambar(); if (kini) gambarBaca(); } }).then(x => { if (x) pasang(x); });
   }
   cari.addEventListener('input', gambar);
-  const el = h('section', { class: 'hl hl--sakura ed' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Edukasi')), h('div', { class: 'ed-badan' }, h('div', { class: 'ed-atas' }, cari, saran), kotak), bar);
-  gambar();
-  return { el, masuk: mulai };
+  isi(daftar, h('div', { class: 'ed-atas' }, cari, saran), kotak);
+  const badan = h('div', { class: 'al-badan' }, daftar);
+  badan.append(pembatas(badan, 'edukasi', { awal: 0.36, kiri: 270, kanan: 380, label: 'Lebar daftar materi' }), rinci);
+  const el = h('section', { class: 'hl hl--sakura al ed' }, h('header', { class: 'kop' }, tombolBeranda(), h('h1', null, 'Edukasi')), badan, bar);
+  // judul kartu guideline, untuk sambungan di tiap materi
+  import('./kartu.js').then(m => m.daftarKartu()).then(K => { GL = new Map(K.filter(k => k.jenis === 'tabel').map(k => [k.kode, k.judul])); if (kini && !S.terkunci && el.isConnected) gambarBaca(); }, () => {});
+  return { el, arahkan: buka, masuk() { buka(arg); mulai(); } };
 }

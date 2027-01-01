@@ -78,10 +78,12 @@ export function kakiAlat(p, ctx, nama, ambil) {
         ctx.masuk ? tombol('Masukkan ke ' + nb, () => { const x = ambil(); ctx.masuk(x.bag, x.baris, nama); }, { kelas: 'tb--utama', ikon: 'sisip' }) : null));
   }, 'kaki-tempat');
 }
+// Rujukan yang memuat doi atau PMID bisa dibuka
+export const rujukan = t => { const m = /^(.*?)\s((?:doi:|PMID )(\S+))(.*)$/.exec(t); return m ? [m[1] + ' ', h('a', { href: (/^doi/.test(m[2]) ? 'https://doi.org/' : 'https://pubmed.ncbi.nlm.nih.gov/') + m[3], target: '_blank', rel: 'noopener' }, m[2]), m[4]] : t; };
 // Lipatan "Rumus dan sumber"
 export function sumber(...id) {
   const L = id.map(i => SRC.find(s => s.id === i)).filter(Boolean);
   if (!L.length) return null;
-  return h('details', { class: 'lipat lipat--sumber' }, h('summary', null, h('span', null, 'Rumus dan sumber'), ikon('bawah', 18)), h('div', { class: 'lipat-isi' }, L.map(s => h('section', null, h('h4', null, s.t), h('p', null, s.d), h('ul', null, s.r.map(r => h('li', null, r)))))));
+  return h('details', { class: 'lipat lipat--sumber' }, h('summary', null, h('span', null, 'Rumus dan sumber'), ikon('bawah', 18)), h('div', { class: 'lipat-isi' }, L.map(s => h('section', null, h('h4', null, s.t), h('p', null, s.d), h('ul', null, s.r.map(r => h('li', null, rujukan(r))))))));
 }
 export { h, isi, ikon, tombol, papan, pilihan, medan, hidup, salin, toast, numv, clean };

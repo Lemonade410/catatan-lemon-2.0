@@ -15,7 +15,7 @@ Halaman keluarga pasien, dibuka dari QR: https://lemonade410.github.io/catatan-l
 - Halaman keluarga (`edukasi/`) terbuka tanpa password, jadi skripnya (`js/keluarga.js`) tidak boleh mengimpor apa pun yang menyentuh catatan pasien. Ada tesnya.
 - QR lama yang mengarah ke repo `catatan-lemon` dialihkan ke sini. Kode topik di Doc jangan diganti, karena tercetak di QR.
 - Skor, dosis, dan rumus mencantumkan sumbernya di aplikasi. Kalau protokol RS berbeda, ikuti protokol RS.
-- Kartu skor dan obat dibaca dari Doc skor lewat `data/kartu.json`. Kartu guideline dari Doc dipakai selama acuannya tidak lebih lama dari ringkasan di `js/data/guideline.js`.
+- Kartu skor dan obat dibaca dari Doc skor lewat `data/kartu.json`. Skor yang tidak ada di Doc ditulis di `js/data/skor-tambahan.js`. Kartu guideline dari Doc dipakai selama acuannya tidak lebih lama dari ringkasan di `js/data/guideline.js`.
 - Topik EKG disusun sendiri dan skemanya digambar di perangkat. Rekaman aslinya tidak disalin; tiap topik punya tautan ke halamannya di LITFL. Topik yang angkanya sudah dicocokkan ke sumber ditandai di halamannya.
 
 ## Sebelum push
@@ -38,6 +38,17 @@ Tiap animasi satu berkas di `js/animasi/`, didaftarkan di `js/animasi/daftar.js`
 - Langkah bertanda `dok: true` tidak pernah tampil di halaman keluarga.
 - Link QR membawa pilihan dokter, mis. `&a=stroke-perdarahan.sisi-ki.uk-b`. Tanpa `a`, semua animasi yang cocok ikut, kecuali yang bertanda `khusus`.
 
+## Skor klinis
+
+- Skor baru ditulis di `js/data/skor-tambahan.js`. Bentuk butirnya dijelaskan di atas `js/data/isian.js`: centang, pilihan, angka yang diketik, dan butir yang hanya muncul bila syaratnya terpenuhi.
+- Kartu WA-nya disusun sendiri dari definisi itu, jadi teks dan hitungannya selalu sama.
+- Tiap skor perlu sumber yang benar-benar dibaca dan kasus contoh di `uji/skor.test.mjs`, dengan hasil yang dihitung tangan dari sumbernya.
+- Skor muncul di kartu guideline lewat `lihat` di `js/data/guideline.js`, dan sebaliknya otomatis.
+
+## Edukasi dan guideline
+
+`js/data/sambung.js` memasangkan kode topik edukasi dengan kode kartu guideline. Sambungannya muncul di dua sisi, hanya di aplikasi dokter. Topik baru yang punya guideline ditambahkan di sana.
+
 ## Isi folder
 
 | Tempat | Isi |
@@ -53,8 +64,10 @@ Tiap animasi satu berkas di `js/animasi/`, didaftarkan di `js/animasi/daftar.js`
 | `js/mesin/` | perapi tempelan, skor, cairan, gizi, resep, alergi |
 | `js/data/obat.js` | obat dan dosis dewasa serta anak, satu baris satu obat, dengan nomor sumbernya |
 | `js/data/guideline.js` | ringkasan guideline, satu baris satu kartu, dengan sumber per halaman |
+| `js/data/isian.js`, `js/data/skor-tambahan.js` | bentuk klik skor dari Doc dan penghitungnya; skor lain beserta sumbernya |
+| `js/data/sambung.js` | pasangan materi edukasi dan guideline |
 | `js/data/ekg.js` | topik EKG, satu baris satu topik, dengan halaman LITFL-nya |
 | `js/data/ekg-gambar.js`, `js/mesin/ekg.js` | ukuran gelombang tiap skema EKG, dan yang menggambarnya |
-| `js/data/`, `data/` lainnya | template bawaan, skor, singkatan, materi edukasi, kurva gizi |
+| `js/data/`, `data/` lainnya | template bawaan, kartu dari Doc, singkatan, materi edukasi, kurva gizi |
 | `js/tampil/` | halaman dan alat |
-| `uji/` | tes otomatis: lab, TTV, CPPT, hitungan, edukasi, animasi, dan aturan tetap |
+| `uji/` | tes otomatis: lab, TTV, CPPT, hitungan, skor, edukasi, animasi, dan aturan tetap |

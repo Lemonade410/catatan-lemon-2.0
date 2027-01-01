@@ -37,3 +37,27 @@ export function bacaKartu(md) {
 }
 // Sidik jari isi satu kartu guideline, untuk tahu apakah kartu di Doc sudah diubah
 export const sidikKartu = k => sidik(normTeks(k.acuan + ' ' + k.baris.map(b => b.join(' ')).join(' ')));
+
+/* ---------- Kartu WA untuk skor di js/data/skor-tambahan.js ----------
+   Disusun dari definisinya, jadi teks dan hitungannya selalu sama. kriteria = baris pengganti bila daftar butirnya perlu ditulis lain */
+const des = v => String(v).replace('.', ',').replace('-', '−'), kecil = t => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t).replace(/\.$/, '');
+export function teksSkor(k) {
+  const d = k.isian, poin = !d.aturan, L = ['*' + k.judul.toUpperCase() + '*', k.untuk, ''], kepala = t => L.push('*' + t + '*');
+  if (d.syarat) L.push(...d.syarat, '');
+  const B = d.butir.filter(b => b.cek || b.angka || !poin || b.o.some(o => o[1]));   // pilihan tanpa poin (usia, kelamin) tidak perlu ditulis
+  if (k.kriteria) L.push(...k.kriteria);
+  else {
+    if (!B[0].g && !B[0].tegak) kepala('Kriteria' + (poin ? ' (poin)' : ''));
+    B.forEach(b => {
+      if (b.g) kepala(b.g);
+      if (b.cek) L.push('- ' + b.l + (b.k ? ' (' + kecil(b.k) + ')' : '') + (poin && b.p ? ': ' + des(b.p) : ''));
+      else if (b.angka) L.push('- ' + b.l + (b.p ? ': ' + b.p : b.satuan ? ' (' + b.satuan + ')' : ''));
+      else if (b.tegak) { if (!b.g) kepala(b.l); L.push(...b.o.map(o => '- ' + o[0] + (k.tanpaPoin ? '' : ': ' + des(o[1])))); if (b.k) L.push(b.k + '.'); }
+      else L.push('- ' + b.l + ': ' + b.o.map(o => o[0] + (poin ? ' = ' + des(o[1]) : '')).join(' | '));
+    });
+  }
+  if (k.tabel) L.push('', ...k.tabel);
+  if (k.arti && k.arti.length) { L.push(''); kepala('Interpretasi' + (k.artiUntuk ? ' (' + k.artiUntuk + ')' : '')); L.push(...k.arti.map(t => '- ' + t)); }
+  L.push('', 'Ref: ' + k.ref);
+  return L.join('\n');
+}

@@ -19,7 +19,7 @@ function jangkauan(f, ada = new Set()) {
 test('Halaman keluarga tidak menjangkau modul catatan pasien', () => {
   const J = jangkauan('js/keluarga.js');
   assert.ok(J.size > 20 && J.has('js/animasi/stroke-perdarahan.js'));
-  for (const f of ['js/simpan.js', 'js/setelan.js', 'js/awan.js', 'js/ui.js', 'js/main.js', 'js/mesin/catatan.js']) assert.ok(!J.has(f), 'js/keluarga.js menjangkau ' + f);
+  for (const f of ['js/simpan.js', 'js/setelan.js', 'js/awan.js', 'js/ui.js', 'js/main.js', 'js/mesin/catatan.js', 'js/data/guideline.js', 'js/data/sambung.js']) assert.ok(!J.has(f), 'js/keluarga.js menjangkau ' + f);
 });
 test('Kedua halaman hanya boleh menghubungi situsnya sendiri dan Google Docs', () => {
   const csp = f => /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(baca(f))[1];
@@ -31,11 +31,14 @@ test('sw.js cocok dengan isi berkas (kalau gagal: node perkakas/versi.mjs)', () 
 test('Semua berkas yang diimpor ada', () => { for (const f of jangkauan('js/main.js')) assert.ok(baca(f).length, f); });
 
 test('Tautan antarhalaman ada tujuannya', async () => {
-  const { ALAT } = await import('../js/tampil/alat-daftar.js'), { EKG } = await import('../js/data/ekg.js'), { OBAT } = await import('../js/data/obat.js'), { slugObat } = await import('../js/mesin/obat.js'), { GUIDELINE } = await import('../js/data/guideline.js'), { TAMBAHAN } = await import('../js/data/isian.js');
+  const { ALAT } = await import('../js/tampil/alat-daftar.js'), { EKG } = await import('../js/data/ekg.js'), { OBAT } = await import('../js/data/obat.js'), { slugObat } = await import('../js/mesin/obat.js'), { GUIDELINE } = await import('../js/data/guideline.js'), { TAMBAHAN } = await import('../js/data/skor-tambahan.js');
   const K = JSON.parse(baca('data/kartu.json')), ada = { alat: new Set(ALAT.map(a => a.id)), ekg: new Set(EKG.map(e => e.id)), obat: new Set(OBAT.map(o => slugObat(o.n))), kartu: new Set(['istilah'].concat([K.skor, K.obat, K.tabel, GUIDELINE, TAMBAHAN].flatMap(L => L.map(k => k.kode)))) };
   let n = 0;
   for (const f of pohon('js/').filter(f => f.endsWith('.js'))) for (const m of baca(f).matchAll(/["']#(alat|ekg|obat|kartu)-([a-z0-9-]+)["']/g)) { n++; assert.ok(ada[m[1]].has(m[2]), f + ': ' + m[0]); }
   assert.ok(n > 100, 'hanya ' + n + ' tautan yang ditemukan');
+  // Sambungan edukasi dan guideline: dua-duanya harus ada
+  const { SAMBUNG, topikGuideline } = await import('../js/data/sambung.js'), topik = new Set(JSON.parse(baca('data/edukasi.json')).topik.map(t => t.id));
+  for (const [t, G] of Object.entries(SAMBUNG)) { assert.ok(topik.has(t), 'topik edukasi ' + t); for (const g of G) { assert.ok(/^gl-/.test(g) && ada.kartu.has(g), t + ' -> ' + g); assert.ok(topikGuideline(g).includes(t)); } }
   for (const e of EKG) for (const r of e.r || []) assert.ok(ada.ekg.has(r), e.id + ' -> ' + r);
 });
 

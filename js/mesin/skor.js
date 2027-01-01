@@ -1,7 +1,7 @@
 /* Skor yang memakai TTV dan data pasien. Semua fungsi murni.
    d = { anak, umur (bulan), sex 0|1, bb, tb, td, n, rr, s, spo2, o2 (indeks O2), o2k, kes (indeks KES), gcs {e,v,m}, cr, crU,
          tanda: { mata 0|1, mulut 0-2, turgor 0-2, uub 0-3, sianosis 0|1, akral 0|1, retraksi 0|1 } } */
-import { numv, toNum } from './teks.js';
+import { numv, toNum, clean } from './teks.js';
 import { rentangAnak, sistolik } from './ttv.js';
 
 export const KES = ['CM', 'apatis', 'delirium', 'somnolen', 'sopor', 'koma'];
@@ -230,6 +230,36 @@ export function ginjal(d) {
     list.push({ id: 'schw', name: 'eGFR Schwartz bedside', unit: 'ml/menit/1,73 m²', v: m.length ? null : 0.413 * tb / scr, miss: m, note: y != null && y < 1 ? 'Rumus ini untuk usia 1-18 tahun; pada bayi <1 tahun hasilnya kurang tepat.' : 'Untuk usia 1-18 tahun.', g: true });
   }
   return { scr, list };
+}
+
+/* ================= Elektrolit ================= */
+// Kolomnya: [kunci, nama, satuan, paling kecil, paling besar]. Angka di luar rentang dianggap salah ketik
+export const ELEKTROLIT = [['na', 'Natrium', 'mmol/L', 90, 200], ['cl', 'Klorida', 'mmol/L', 50, 160], ['hco3', 'Bikarbonat', 'mmol/L', 1, 60], ['gds', 'Glukosa', 'mg/dL', 10, 3000], ['ur', 'Ureum', 'mg/dL', 1, 600], ['alb', 'Albumin', 'g/dL', 0.5, 7], ['ca', 'Kalsium total', 'mg/dL', 2, 25]];
+// x = teks yang diketik per kunci. Hasilnya hanya yang angkanya lengkap: { list: [{id, nama, v, sat, arti, w, ket}], luar: [nama] }
+export function elektrolit(x) {
+  const n = {}, luar = [], list = [], tambah = (id, nama, v, sat, arti, w, ket) => list.push({ id, nama, v, sat, arti, w, ket });
+  ELEKTROLIT.forEach(([k, nama, , dari, sampai]) => { const v = numv(x[k]); if (v != null && v >= dari && v <= sampai) n[k] = v; else if (clean(x[k])) luar.push(nama); });
+  const punya = (...k) => k.every(i => n[i] != null);
+  if (punya('na', 'gds') && n.gds > 100) { const v = n.na + 1.6 * (n.gds - 100) / 100; tambah('nak', 'Natrium koreksi', v, 'mmol/L', v < 135 ? 'rendah' : v > 145 ? 'tinggi' : 'normal', v < 135 || v > 145 ? 1 : 0, 'Bila glukosanya sudah turun, natriumnya kira-kira segini.'); }
+  if (punya('na', 'gds')) {
+    const e = 2 * n.na + n.gds / 18, t = punya('ur') ? e + n.ur / 6 : null, tinggi = (t != null ? t : e) >= 320;
+    tambah('osm', 'Osmolalitas efektif', e, 'mOsm/kg', t == null && tinggi ? 'sangat tinggi' : '', t == null && tinggi ? 2 : 0, t == null ? 'Isi ureum untuk osmolalitas total.' : '');
+    if (t != null) tambah('osmt', 'Osmolalitas total', t, 'mOsm/kg', tinggi ? 'sangat tinggi, sesuai status hiperosmolar (SHH) bila klinisnya cocok' : 'di bawah batas SHH (320)', tinggi ? 2 : 0, '');
+  }
+  if (punya('na', 'cl', 'hco3')) {
+    const g = n.na - n.cl - n.hco3, k = punya('alb') ? g + 2.5 * (4.4 - n.alb) : null, arti = v => (v > 12 ? 'tinggi' : 'tidak tinggi');
+    tambah('ag', 'Anion gap', g, 'mmol/L', arti(g), g > 12 ? 2 : 0, '');
+    if (k != null) tambah('agk', 'Anion gap koreksi albumin', k, 'mmol/L', arti(k), k > 12 ? 2 : 0, '');
+  }
+  if (punya('ca', 'alb')) tambah('cak', 'Kalsium koreksi', n.ca + 0.8 * (4 - n.alb), 'mg/dL', '', 0, 'Sering keliru pada pasien ICU. Pakai kalsium ion bila ada.');
+  return { list, luar };
+}
+// QTc dalam ms. Bazett untuk laju 60–100, Fridericia di luar itu
+export function qtc(qt, laju) {
+  qt = numv(qt); laju = numv(laju);
+  if (qt == null || laju == null || qt < 150 || qt > 900 || laju < 20 || laju > 300) return null;
+  const rr = 60 / laju;
+  return { b: qt / Math.sqrt(rr), f: qt / Math.cbrt(rr), pakai: laju >= 60 && laju <= 100 ? 'b' : 'f' };
 }
 
 /* ================= Hitungan pendek ================= */

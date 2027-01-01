@@ -1,7 +1,7 @@
 /* Hitungan: skor, ginjal, cairan, dosis, tetesan. Angka pembandingnya dihitung tangan dari rumus pedomannya, bukan disalin dari keluaran aplikasi. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { news2, qsofa, shockIndex, ginjal, imt, bbIdeal, brinkman, kehamilan, skorRS, mauriceKing, dehidrasiWHO, daldiyono } from '../js/mesin/skor.js';
+import { news2, qsofa, shockIndex, ginjal, elektrolit, qtc, imt, bbIdeal, brinkman, kehamilan, skorRS, mauriceKing, dehidrasiWHO, daldiyono } from '../js/mesin/skor.js';
 import { hollidaySegar, baris, tetesan } from '../js/mesin/cairan.js';
 import { hitungAnak, hitungDewasa, cocokAnak, slugObat } from '../js/mesin/obat.js';
 import { OBAT, SUMBER_OBAT } from '../js/data/obat.js';
@@ -35,6 +35,20 @@ test('Ginjal: CKD-EPI 2021, Cockcroft-Gault, Schwartz', () => {
   dekat(v({ cr: '1', umur: 60 * 12, sex: 1, bb: '70' }, 'cg'), 66.11);
   dekat(v({ cr: '0,5', umur: 60, tb: '110', anak: true }, 'schw'), 90.86);
   dekat(ginjal(d({ cr: '88,4', crU: 1 })).scr, 1, 0.001);
+});
+test('Elektrolit: natrium koreksi, osmolalitas, anion gap, kalsium koreksi', () => {
+  const E = x => Object.fromEntries(elektrolit(x).list.map(r => [r.id, r]));
+  // Contoh pasien di laporan kasus SHH (Cureus 2026;18:e116797): Na 132, glukosa 1.080 -> natrium koreksi 148, osmolalitas efektif 324
+  const a = E({ na: '132', gds: '1080' }); dekat(a.nak.v, 147.68, 0.01); dekat(a.osm.v, 324, 0.01); assert.equal(a.osm.w, 2); assert.ok(!a.ag && !a.cak);
+  const b = E({ na: '140', gds: '90', ur: '30', cl: '104', hco3: '24', alb: '2,4', ca: '7,8' });
+  assert.ok(!b.nak, 'glukosa normal tidak perlu koreksi'); dekat(b.osm.v, 285, 0.01); dekat(b.osmt.v, 290, 0.01); assert.equal(b.osmt.w, 0);
+  assert.equal(b.ag.v, 12); assert.equal(b.ag.w, 0); dekat(b.agk.v, 17, 0.001); assert.equal(b.agk.w, 2); dekat(b.cak.v, 9.08, 0.001);
+  assert.deepEqual(elektrolit({ na: '13,2', gds: '200' }), { list: [], luar: ['Natrium'] }); assert.deepEqual(elektrolit({}), { list: [], luar: [] });
+});
+test('QTc: Bazett untuk laju 60 sampai 100, Fridericia di luar itu', () => {
+  const s = qtc('400', '60'); assert.deepEqual([s.b, s.f, s.pakai], [400, 400, 'b']);
+  const c = qtc('360', '100'); dekat(c.b, 464.8, 0.1); dekat(c.f, 426.8, 0.1); assert.equal(c.pakai, 'b'); assert.equal(qtc('300', '101').pakai, 'f'); assert.equal(qtc('420', '59').pakai, 'f');
+  for (const x of [['', '60'], ['400', ''], ['40', '60'], ['400', '5']]) assert.equal(qtc(...x), null);
 });
 test('IMT, BB ideal, Brinkman, usia kehamilan', () => {
   dekat(imt('70', '175'), 22.86, 0.01);

@@ -1,10 +1,18 @@
 /* Bentuk klik dari kartu di Doc "Database Skor Klinis IGD". Poin, batas, dan artinya mengikuti kartu itu (dicek 21 Desember 2026).
-   butir: ['teks', poin] = centang; { l, o: [['pilihan', poin], ...] } = pilih satu.
-   nilai(total, x) -> { t: arti, w: 0 aman | 1 perlu perhatian | 2 berat }. x = indeks pilihan tiap butir (centang: 0/1).
-   tulis(total, x, arti) = baris untuk catatan; bila tidak ada: "Skor <nama>: <total> (<arti>)". */
-const c = (t, p) => ({ l: t, o: [['tidak', 0], ['ya', p]], cek: true, p });
-const des = v => String(v).replace('.', ',');
-const bila = (total, tingkat) => { for (const [batas, t, w] of tingkat) if (total >= batas) return { t, w }; return { t: '', w: 0 }; };
+   Skor yang tidak ada di Doc ditulis di js/data/skor-tambahan.js dengan bentuk yang sama.
+   butir: c('teks', poin) = centang; s('judul', ['pilihan', poin], …) = pilih satu; a('judul', 'satuan', dari, sampai) = angka yang diketik.
+   Tambahan di tiap butir: g judul kelompok di atasnya, k keterangan kecil, bila(v) hanya tampil dan dihitung bila terpenuhi, boleh = boleh kosong,
+   awal = pilihan yang dianggap terpilih, poin(angka, v) = poin dari angka yang diketik, tegak = pilihan panjang disusun ke bawah.
+   nilai(total, v) -> { t: arti, w: 0 aman | 1 perlu perhatian | 2 berat, v: tulisan pengganti angka, r: rincian }. v = isian tiap butir: indeks pilihan, centang 0/1, atau angkanya.
+   total(v, poin) = rumus bila bukan penjumlahan. kosong = pesan selama belum ada yang dipilih.
+   tulis(total, v, arti, hasil nilai) = baris untuk catatan; bila tidak ada: "Skor <nama>: <total> (<arti>)". */
+import { numv, clean } from '../mesin/teks.js';
+
+export const c = (t, p, o) => Object.assign({ l: t, o: [['tidak', 0], ['ya', p]], cek: true, p }, o);
+export const s = (l, ...o) => ({ l, o });
+export const a = (l, satuan, dari, sampai, o) => Object.assign({ l, angka: true, satuan, dari, sampai }, o);
+export const des = v => String(v).replace('.', ',');
+export const bila = (total, tingkat) => { for (const [batas, t, w] of tingkat) if (total >= batas) return { t, w }; return { t: '', w: 0 }; };
 
 export const ISIAN = {
   alvarado: {
@@ -160,40 +168,26 @@ export const ISIAN = {
     nilai: n => bila(n, [[12, 'gagal napas mengancam', 2], [6, 'berat', 2], [3, 'sedang', 1], [0, 'ringan', 0]])
   }
 };
-// Skala nyeri anak dari Catatan Lemon lama (tidak ada di Doc)
-export const TAMBAHAN = [
-  {
-    kode: 'flacc', judul: 'FLACC (nyeri anak)', kat: 'Anak', singkatan: 'FLACC = Face, Legs, Activity, Cry, Consolability.', src: 'flacc',
-    isian: {
-      nama: 'FLACC', maks: 10, wajib: true,
-      butir: [
-        { l: 'Wajah', o: [['santai/tersenyum', 0], ['kadang meringis, menarik diri', 1], ['dagu gemetar, rahang mengatup', 2]] },
-        { l: 'Kaki', o: [['normal, rileks', 0], ['gelisah, tegang', 1], ['menendang/ditekuk', 2]] },
-        { l: 'Aktivitas', o: [['tenang, bergerak mudah', 0], ['menggeliat, tegang', 1], ['melengkung, kaku, menyentak', 2]] },
-        { l: 'Menangis', o: [['tidak menangis', 0], ['merintih, sesekali mengeluh', 1], ['menangis terus, menjerit', 2]] },
-        { l: 'Ketenangan', o: [['tenang, rileks', 0], ['tenang bila disentuh/diajak bicara', 1], ['sulit ditenangkan', 2]] }],
-      nilai: n => bila(n, [[7, 'nyeri berat', 2], [4, 'nyeri sedang', 1], [1, 'nyeri ringan', 0], [0, 'tidak nyeri', 0]]),
-      tulis: (n, x, a) => 'Skala nyeri FLACC: ' + n + '/10 (' + a + ')'
-    }
-  },
-  {
-    kode: 'nelwan', judul: 'Skor Nelwan (demam tifoid)', kat: 'Infeksi', singkatan: '', sumber: ['Kemenkes RI. PNPK Tata Laksana Demam Tifoid pada Dewasa. KMK HK.01.07/MENKES/875/2026, tabel 4, hal 27–28.'],
-    ket: ['Dari penelitian pada pasien dewasa di Indonesia. Skor tinggi mendukung diagnosis klinis, tidak menggantikan kultur darah.'],
-    isian: {
-      nama: 'Nelwan', maks: 20,
-      butir: [{ l: 'Demam', o: [['tidak', 0], ['≤1 minggu', 1], ['>1 minggu', 2]] }, c('Sakit kepala', 1), c('Kelemahan', 1), c('Mual', 1), c('Sakit perut', 1), c('Anoreksia', 1), c('Muntah', 1), c('Gangguan pola BAB', 1), c('Insomnia', 1), c('Hepatomegali', 1), c('Splenomegali', 1), c('Bradikardia relatif', 2), c('Lidah tifoid', 2), c('Melena', 2), c('Kesadaran terganggu', 2)],
-      nilai: n => bila(n, [[10, 'nilai diagnostik tinggi untuk demam tifoid', 2], [0, 'belum mendukung, nilai ulang bersama pemeriksaan lain', 0]])
-    }
-  }
-];
-
-// x = indeks pilihan tiap butir (null = belum dipilih). Centang yang kosong dihitung "tidak"
+const bulat = n => Math.round(n * 1000) / 1000, kecil = t => t.charAt(0).toLowerCase() + t.slice(1);
+// x = isian tiap butir: indeks pilihan, 1 untuk centang, atau teks yang diketik untuk angka (null = belum diisi). Centang yang kosong dihitung "tidak"
 export function hitung(def, x) {
-  const v = def.butir.map((b, i) => (x[i] != null ? x[i] : b.cek ? 0 : b.awal != null ? b.awal : null));
-  const kurang = def.butir.filter((b, i) => v[i] == null).map(b => b.l);
-  const total = def.butir.reduce((a, b, i) => a + (v[i] == null ? 0 : b.o[v[i]][1]), 0);
-  if (kurang.length) return { ok: false, total, kurang, v };
-  const r = def.nilai(total, v);
-  return { ok: true, total, arti: r.t, w: r.w, v, teks: def.tulis ? def.tulis(total, v, r.t) : 'Skor ' + def.nama + ': ' + des(total) + ' (' + r.t + ')' };
+  const v = [], kurang = [], luar = [];
+  def.butir.forEach((b, i) => {
+    let n = null;
+    if (!b.bila || b.bila(v)) {
+      if (b.angka) {
+        n = numv(x[i]);
+        if (n == null ? clean(x[i]) : n < b.dari || n > b.sampai) { luar.push(b.l + ' ' + des(b.dari) + '–' + des(b.sampai) + (b.satuan ? ' ' + b.satuan : '')); n = null; } else if (n == null && !b.boleh) kurang.push(b.l);
+      } else { n = x[i] != null ? x[i] : b.cek ? 0 : b.awal != null ? b.awal : null; if (n == null && !b.boleh) kurang.push(b.l); }
+    }
+    v.push(n);
+  });
+  const belum = luar.length ? 'Periksa angkanya: ' + luar.join(', ') + '.' : kurang.length ? 'Belum diisi: ' + kurang.map(t => t.replace(/ \(.*$/, '')).join(', ') + '.' : def.kosong && !x.some(n => n != null && n !== '') ? def.kosong : '';
+  if (belum) return { ok: false, belum, kurang, v };
+  const poin = def.butir.map((b, i) => (v[i] == null ? 0 : b.angka ? (b.poin ? b.poin(v[i], v) : 0) : b.o[v[i]][1])), total = bulat(def.total ? def.total(v, poin) : poin.reduce((p, q) => p + q, 0)), r = def.nilai(total, v, poin);
+  return {
+    ok: true, total, arti: (r.v == null && def.satuan ? def.satuan + ', ' : '') + r.t, w: r.w, v, poin, rinci: r.r || '',
+    tampil: r.v != null ? r.v : des(total) + (def.satuan || def.maks == null ? '' : '/' + des(def.maks)),
+    teks: def.tulis ? def.tulis(total, v, r.t, r) : r.v != null ? def.nama + ': ' + kecil(r.v) + (r.t ? ' (' + r.t + ')' : '') : 'Skor ' + def.nama + ': ' + des(total) + ' (' + r.t + ')'
+  };
 }
-export { des };

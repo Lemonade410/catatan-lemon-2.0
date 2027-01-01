@@ -1,7 +1,7 @@
 /* Skor yang memakai TTV dan data pasien. Semua fungsi murni.
    d = { anak, umur (bulan), sex 0|1, bb, tb, td, n, rr, s, spo2, o2 (indeks O2), o2k, kes (indeks KES), gcs {e,v,m}, cr, crU,
          tanda: { mata 0|1, mulut 0-2, turgor 0-2, uub 0-3, sianosis 0|1, akral 0|1, retraksi 0|1 } } */
-import { clean, numv, toNum, fmt } from './teks.js';
+import { numv, toNum } from './teks.js';
 import { rentangAnak, sistolik } from './ttv.js';
 
 export const KES = ['CM', 'apatis', 'delirium', 'somnolen', 'sopor', 'koma'];
@@ -230,10 +230,6 @@ export function ginjal(d) {
     list.push({ id: 'schw', name: 'eGFR Schwartz bedside', unit: 'ml/menit/1,73 m²', v: m.length ? null : 0.413 * tb / scr, miss: m, note: y != null && y < 1 ? 'Rumus ini untuk usia 1-18 tahun; pada bayi <1 tahun hasilnya kurang tepat.' : 'Untuk usia 1-18 tahun.', g: true });
   }
   return { scr, list };
-}
-export function ginjalTeks(d, r) {
-  if (r.scr == null) return '';
-  return ['kreatinin ' + clean(d.cr) + (d.crU === 1 ? ' µmol/L (' + fmt(r.scr, 2) + ' mg/dL)' : ' mg/dL')].concat(r.list.filter(x => x.v != null).map(x => (x.id === 'schw' ? 'eGFR Schwartz' : x.name) + ' ' + Math.round(x.v) + ' ' + x.unit)).join('; ');
 }
 
 /* ================= Hitungan pendek ================= */

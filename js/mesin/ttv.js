@@ -4,7 +4,6 @@ import { clean, toNum } from './teks.js';
 /* ---------- Usia untuk batas normal ----------
    Usia dibaca dari baris identitas catatan. Tanpa usia = batas dewasa. */
 let umurBln = null;
-export const umurKini = () => umurBln;
 export function denganUmur(bln, fn) {
   const lama = umurBln;
   umurBln = bln;

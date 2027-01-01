@@ -369,8 +369,7 @@ function lembarBed(b) {
   return o;
 }
 const kini = () => L.find(o => o.id === aktif) || L[0];
-// Isi yang dipakai laci Sisip dan halaman lain
-export const konteksKini = () => { const o = kini(); return o ? { o, bed: bedDari(o.id) } : null; };
+// Laci Sisip untuk bed yang sedang dibuka
 function sisip(o) {
   const b = bedDari(o.id);
   pegang(b);

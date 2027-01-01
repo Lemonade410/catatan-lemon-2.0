@@ -1,12 +1,16 @@
 /* Catatan Lemon 2.0: seluruh berkas aplikasi disimpan di perangkat, supaya terbuka cepat dan tetap jalan tanpa sinyal.
    Catatan pasien tidak pernah lewat sini.
    VERSI dan BERKAS ditulis oleh perkakas/versi.mjs. Jalankan itu setiap sebelum push, kalau tidak perangkat tetap memakai versi lama. */
-const VERSI = '2027-01-01-ea199ce2';
+const VERSI = '2027-01-01-39586154';
 const BERKAS = {
-  "css/app.css": "sha256-8zppAEoU/AwGR3gs9TzLlpbBW9x9DXViBo/KFgWLaUs=",
-  "data/edukasi.json": "sha256-O2kQ6WyBvOyW05U8i5FqneQ0EzilCtquHKbXO2sBlp8=",
+  "css/animasi.css": "sha256-offDJ3tkSzWz/bM4fODwd36s0zbMoO5sQJeBszRSics=",
+  "css/app.css": "sha256-XH4C2IYqMZYKIZdBUSbqdJ8i+SCpDJSe4B3driFJMnE=",
+  "css/dasar.css": "sha256-G3uX99787HeiYteIdtEsBnP5QRHUS4ctZ4r04G27PYM=",
+  "css/keluarga.css": "sha256-ADy2yzwaTeTwKpftQvS7KBDct0d6XBOv+rLo57ztJVg=",
+  "data/edukasi.json": "sha256-nF4YIAY4xyz5SDcN19nj6vZWqxBkrfPHLKjLo8OnQyA=",
   "data/gizi.json": "sha256-IiQ+tO364lIYmoSmtMS5RJvjZNE2TdFS6YwhYZspcz4=",
   "data/kartu.json": "sha256-lqpwvtp/3aPz6XPR22heajuLAe3hHzoz+Ape+egobpo=",
+  "edukasi/": "sha256-dfghbM5LZIje/MwOfZox3MAqUWyljEXezRWRl95oduI=",
   "fonts/atkinson-next-simbol.woff2": "sha256-KmSgU0tRcALnViUd0QiI05m22Xdy2klWxr3xHs+zTxo=",
   "fonts/atkinson-next.woff2": "sha256-CobygJwC029kyC+wa6uP64P3FI1t6/zB0XNhfY9TfF0=",
   "fonts/mplus-rounded-800.woff2": "sha256-zGhgCnzmEUeSqg4Byw1WMAqF+uIWQHKq87fsmBoLNco=",
@@ -16,41 +20,68 @@ const BERKAS = {
   "ikon/pensil-penuh-192.png": "sha256-zkzXdDz8nwX2MO9IDHz5p+DB5KZiI/wIDWJEyHEgRFw=",
   "ikon/pensil-penuh-512.png": "sha256-ei/Ni10H73sIJ/vbjt5ZUxhWvMG0Xnaos60Z3ABUWds=",
   "ikon/pensil.svg": "sha256-cmABfCaRLwZcRtCcYB/uRduL9cubzS5AdmlUCzieIOQ=",
-  "./": "sha256-TJdvjlxd1mXU+detyS1z+3w4T0rqqD6QT1bRVKrL10E=",
-  "js/awan.js": "sha256-ms1VN/fegzEMKJ/XJ0oKE2Wl5jZNgG25oUtbtfNDvjk=",
+  "./": "sha256-0BnaHdxUFI6FElwGqkyj8UlZthsX96cF3Hm1ZbYH97Q=",
+  "js/animasi/alat-bantu.js": "sha256-t6So/YE/5eo34GR0JJYaiqZhTL1hrD+0mGAam2fIykI=",
+  "js/animasi/badan.js": "sha256-bmjCn1zsF6muLRRGCJPNJdnTGVHM8o5k1JD1W+DQ0Tg=",
+  "js/animasi/cuci-darah.js": "sha256-gtd+FSqp29ya4DxM+OR6zAmi9gVJfS0Ixb2lbzsiLA4=",
+  "js/animasi/daftar.js": "sha256-8Md3BZ9QIHvuJR01P4bZGEvWArJZME00RnMq57djTUA=",
+  "js/animasi/dbd.js": "sha256-WMlP994z6iEGcG4JDveZ05puJdqYTkM1nRPEz4FGiYA=",
+  "js/animasi/ekg-berjalan.js": "sha256-loyhgOsNdn6ZZ4qA6tV0RCWDfTG5XV4HAvXdMTTLgzI=",
+  "js/animasi/gagal-jantung.js": "sha256-6A0otIG82dgWKBpvP0jXpZ+kjf9sSw2G4IhEIa4EWis=",
+  "js/animasi/infus-pusat.js": "sha256-s7OtI/iviUj9CISPnwgXJX0e+kmKehkDwMrhTNk1saQ=",
+  "js/animasi/jantung.js": "sha256-9n+PlL0X4cXMpMoPT9KoEDN2/JNrgP4mkQCFl95cpmQ=",
+  "js/animasi/kepala.js": "sha256-iqVQekip8JjnbsZiVCjc1BQZs111JBYxNYQh9xwzWpc=",
+  "js/animasi/lokasi-stroke.js": "sha256-l8ExsjLTVNTFkAU/Yh1cnpYiRSjnFfuU17QZML1+adg=",
+  "js/animasi/lukis.js": "sha256-VpLwTYP2fId1bkZ/i44bEaYfzazGWf6CNF6VavL4t18=",
+  "js/animasi/otak.js": "sha256-Afy5kFX4Fts8t7M6GOso9jt7Czl/6Awzf9O/YhMAclo=",
+  "js/animasi/pemutar.js": "sha256-03TEu2L1oJWGQ+GDoxyZ05tsWrlh8E28rtFx7oB8/vw=",
+  "js/animasi/pijat-jantung.js": "sha256-uVi2v0dLxCNbqLHGsm4aLeAWJyc5cDmamxin88gYknk=",
+  "js/animasi/ranjang.js": "sha256-X/C+sOeA9h4y8DrTAkluXdeXu7xvEb0XOgn698BecN8=",
+  "js/animasi/selang-makan.js": "sha256-XapPvLhf3d9Lei+dndCIafkuN9v9BEQXDiG/OmBCGN0=",
+  "js/animasi/selang-napas.js": "sha256-UyJfbDJRs+pxjHZ9NIdCVCODWXnu6515MWDlGMqHv7g=",
+  "js/animasi/serangan-jantung.js": "sha256-ctHY6N5XB7ujsImdcqgCtYVdOor408H1XM4AdlgVkQ0=",
+  "js/animasi/stroke-perdarahan.js": "sha256-j7nkCSmW6Hfq+vGrQPhLJf4/QLhig/tb0jm7GMsjaUw=",
+  "js/animasi/stroke-sumbatan.js": "sha256-byGaenMU5QOEYtj0DRVFZY1imft2AX9Fc0IMZV0s+aU=",
+  "js/animasi/syok-sepsis.js": "sha256-6bIjpvZ8YnEDxNpjTHRwt5m7c0ecAFf3/6M2KOfn5Cs=",
+  "js/animasi/tipe-syok.js": "sha256-ROaSe1epFWllpBRMjAOpRV5zzgtszvD1fEtbIjy2RBM=",
+  "js/awan.js": "sha256-4Qj/ETMrHNDl++jH8AqIlW/JLlkl/8SBixzmRe8QEXc=",
   "js/data/dosis.js": "sha256-7tgrtiOQa9FdXp4pE0MZWBeMTIOFdKP/ANLdxJaBuCk=",
   "js/data/ekg-gambar.js": "sha256-lRr17As3CoMJSHwo17oCi9pfaTGpkqRmjcPkBJbcTpQ=",
   "js/data/ekg.js": "sha256-bhHdWmADEM7VDeha8+f4shLaIlAX3yGgqxFenOfPmlo=",
-  "js/data/guideline.js": "sha256-bQ3MRwPDvwIjyz2V25kgr8umG0KE55c+ETyhN6IXKKY=",
+  "js/data/guideline.js": "sha256-z4YjVI9+iTv//HmDh2m+UvFOnGWtbetHJFmRPC9SXBo=",
   "js/data/isian.js": "sha256-/NqcZgO5WAWrqyitUxfyjBQRmRYRRwLB4mrVsum3Kb0=",
   "js/data/obat.js": "sha256-iUqUH3toyV2x/NPIRZT0GdquSU0tABV1hWisPzz7SeQ=",
   "js/data/singkatan.js": "sha256-3/dFAelxqTHOzLacMS+TEYR2LOapZm0O6rIoWppxsYA=",
   "js/data/sumber.js": "sha256-KJOcbNZJvahO3+vScMMQUU2thJJLgLC7wEdUPqkIM8Y=",
   "js/data/template.js": "sha256-Q3icoxMYr95HsaHYKoOOB2PgK2xqYwdqazNU7eHjPMw=",
+  "js/elemen.js": "sha256-Fi7n1/gfmIHbYFqajlJLvNggnEYcW5pKnWva7Dhx+UE=",
+  "js/keluarga.js": "sha256-BcJdU6zNAfpsEsivbvdsvLazYNAHaRHnfVKoaUjMbf8=",
   "js/main.js": "sha256-aIhbd0wqs0yVqEufKOie9QuPvZYkE/+x7vqL35NQT2Y=",
-  "js/mesin/alergi.js": "sha256-GlHZ6DKWD42+6mQgTz7z0o/wesB+Xq06tZPCcn1jzrw=",
+  "js/mesin/alergi.js": "sha256-E94/oVeYJDaMg8JFVKlqz+CipxGphLaCKeoPfIoeCfw=",
   "js/mesin/bayi.js": "sha256-bezBd84WE0OaLj0eJdgqR3s8V4mxp/mpjkAYwIYpacA=",
   "js/mesin/bb.js": "sha256-NW07M/uRx47c0vHxnFI4pG/xLJ7DctHkgk+mKxtYeDM=",
   "js/mesin/cairan.js": "sha256-10ke/z8eDu3glxPGwpLEbhnMg9/34lq+KEe1igWFlKk=",
   "js/mesin/catatan.js": "sha256-rWoLfxTLn995tN11xuMqUaUtxG0wFsvDilhspti0A+E=",
-  "js/mesin/edukasi.js": "sha256-KlP97dYxpFyw5r770CpzSr06NFrh6cMCfGvslXwm/jA=",
-  "js/mesin/ekg.js": "sha256-5/HZzuYjSU87w47AbKGOhhr1zd91szBYTRfh015YcdE=",
+  "js/mesin/edukasi.js": "sha256-pgDh5oBZpfqA0PtbSycIta+fdRymL0PKzNHKfB/aFC4=",
+  "js/mesin/ekg.js": "sha256-eLAG4WyFYpKf+45p71GE70xk81B36URh4Op5jAOLsJU=",
   "js/mesin/emr.js": "sha256-mYLdvZ3fjeHcaNrSu1SPAoS258XmiloqKZn3GPy2TtM=",
   "js/mesin/gizi.js": "sha256-LlK3MQVWM3zNKBtRxDrq53rUbv4BMKatirhpG4pW1VA=",
   "js/mesin/kartu.js": "sha256-PB7TWZuYLVBiUXUnOX9TRXIuXXsWRnpb8JRTJLq5L6s=",
   "js/mesin/lab.js": "sha256-PUQQbYwl/8g4B5oI2drYl7eZpw3QCD+xbW5MmzQC8KE=",
   "js/mesin/obat.js": "sha256-d4uNh9J3z7CTHhVTvZTXuWJDICRxj2SxYdv9K2PfOYc=",
   "js/mesin/resep.js": "sha256-lnHjzvBBSxOacynWJpwdOIgsfDnitZ/CxjXowxT9bmQ=",
-  "js/mesin/skor.js": "sha256-S1WjeQYoR2TUOz9Kw/kM/I17AYuH7eouVkAoZOwmp2A=",
-  "js/mesin/teks.js": "sha256-tPxYL7sN5FmDVWB67yw9p5JZsvTxb1d25Do+P1i7jQA=",
-  "js/mesin/ttv.js": "sha256-6Zq/EUCUJkC/EQmVfpY4vSH8XWTSIbfnlpv+o/xRawI=",
+  "js/mesin/skor.js": "sha256-qCiNmeYL1ZXCQmNhVzjTGtx+u9MbZ1PL6c8J+gazsLs=",
+  "js/mesin/teks.js": "sha256-PF55Yl4BqoUwYCaLjusStrSICVQ5YX72F0k5F+Cjt0g=",
+  "js/mesin/ttv.js": "sha256-ylKIwcwlP+Pq59TFm9MjUE45mzXEI5A5SxfqIOq8b54=",
+  "js/qr.js": "sha256-c/h3KQJ3Judc/4oMKoTXn27KcP+fRezVLT9ivIVSu/o=",
   "js/rute.js": "sha256-3rZk+tGulHyCURq4pC3putS7izxblAyp+XekmNeyolE=",
   "js/setelan.js": "sha256-IN2nfw01HG0J2nXOfaT9mxcgNsxyr44x7arZuxrJ8NM=",
-  "js/simpan.js": "sha256-o6g2ayqhJMORwK+Q2qFjIdcpBQsqV4TEXsPR3FXN3fo=",
+  "js/simpan.js": "sha256-IPVCDlSfqqCqPgWGAoW7EgB7y8nVBtOTIuZ6FiAifEI=",
+  "js/tampil/a-animasi.js": "sha256-XG820dgj6OUI4lunNNmzRD7AipPJJLXIGqjd27Aggw0=",
   "js/tampil/a-cairan.js": "sha256-0+ngslXnl1DsYn2WWWHSb090xrvOSF6aYNVPDS/54jM=",
   "js/tampil/a-dehidrasi.js": "sha256-Uok+GMLY93nNK3mTfV1fWyltit8dZhAq8d4jHlvEO68=",
   "js/tampil/a-dosis.js": "sha256-sLfCf85Zewev8wTbRFzVFtUJuKSaBLfKd5lwh/yLY40=",
-  "js/tampil/a-ekg.js": "sha256-kT/HtJUKEoHDdTIDbce2FpAh7NA6mv0zHwWPJcP9fRU=",
+  "js/tampil/a-ekg.js": "sha256-547uKAH+aXiWVCWTiSH8f0bB0QVGBF5mKfO4Z8ixVpo=",
   "js/tampil/a-ginjal.js": "sha256-NESKrczfyvAykqG4hkfmRHxHS+6PUP0JAKL/AWvovxU=",
   "js/tampil/a-gizi.js": "sha256-vR9sT/YG63Nyh7rZmPNOdJZJB8ojN7edz5qoFb8zecE=",
   "js/tampil/a-hitung.js": "sha256-DaBcUJktHu9JuTP9nwlLqbW3VjYP4fmOB97Gp1OJ0l4=",
@@ -58,22 +89,23 @@ const BERKAS = {
   "js/tampil/a-poli.js": "sha256-vkpLJG3LMIfHYuNnb3Wids4EguQSWOqCD1xjeVsQ0xA=",
   "js/tampil/a-pompa.js": "sha256-DRw1RCLSZk5/DGSylxMYXksMBBhwuBJ1Dw7jgU935K8=",
   "js/tampil/a-ttv.js": "sha256-AJII44CFkSH1eGFF0baoloebNmsqM8ACP20pMLSRfO4=",
-  "js/tampil/alat-daftar.js": "sha256-h9JFwr4prOfOsteih7tdosnUKd0zuo8k+DdPfye6KwA=",
+  "js/tampil/alat-daftar.js": "sha256-fGeAFI/4HxwFRrCwqjuctiGWJ+lBiqlAOE++eaR5E+Q=",
   "js/tampil/alat-dasar.js": "sha256-yWuIIhdR1RQCq9dBHHcXh89t3DkAXccRySJFhrJ6+Wk=",
   "js/tampil/alat-pakai.js": "sha256-BTFg0ccMpZE/oBLbyI5DYmMWgpfinugNm82ZaADYrQY=",
-  "js/tampil/alat.js": "sha256-sX6EK2F1z0GvipTF+3WuZZlMziiHJ8z9IV7hJb8reR8=",
+  "js/tampil/alat.js": "sha256-nlHm9ua4MzEhQeuMPLHt0Y6Fb/r72VJeB14CzNhneqo=",
   "js/tampil/atur.js": "sha256-kwgz1WuZPqy1O81P1vQfEq7DA3AEQKoIm6eJm9Q0f5M=",
   "js/tampil/bayi.js": "sha256-Q+PuSt+mpdSeqJwNHHlnUTsCHx6WzWSgUGflnEMCc0o=",
   "js/tampil/beranda.js": "sha256-1ZJtAbEHvfu39b/6WPL/4+/zK0fDBpvbqocdppcyrUw=",
-  "js/tampil/cppt.js": "sha256-E83EAbiBvvuhE5l6POwfpboU44vKFMl9Y38OFiDLQfo=",
-  "js/tampil/edukasi.js": "sha256-aq9YXZkV0oJNAzjSX7wPjXu/EaPyYFXMGYXRUm94nT4=",
+  "js/tampil/cppt.js": "sha256-fnCqJ38/dOfZj3gp0ZrwzvkF5eacJs/AzIYRtkrQkr4=",
+  "js/tampil/edukasi.js": "sha256-3IbaSsFKyUHcXZyHNhbq0yPaX9y+pMRroFt4lr0MstE=",
   "js/tampil/kartu.js": "sha256-RiUZQ64ZC70AnwPMIWJxJimYSOG+jO/owRDZeklyvgw=",
   "js/tampil/operan.js": "sha256-DLOxRGpUiIDvJZ9FoUSRfpAeFsz+YCiTvvzU27dPLmg=",
   "js/tampil/sisip.js": "sha256-8fd0+m6FU+o0EntDF8C1/5kNMXE4PPT6VxH6nmZnPIo=",
   "js/tampil/tugas.js": "sha256-prmM/IQH0ugJX410CVqKfbCqM16JV4c4ndXSfKB+V2s=",
   "js/tema.js": "sha256-lPgxjR5uFWQkWQuTPiRdxPNXK9fX67wPVDPDwAcsSeI=",
-  "js/ui.js": "sha256-DgkLdwO4QTUlTWKgRN3JO5VBrWJsU9e7ZeHeiimesvU=",
+  "js/ui.js": "sha256-OInvhb4sq/tSDLFA3wjgjjFS8cVetUESKmSamoyRZGs=",
   "js/versi.js": "sha256-5RJ+vb/g2jPGfj4pPxmnkyfOwOT+oKIyZO0PTUaB9N4=",
+  "js/warna.js": "sha256-US3wQ380nvj5Gad+nN/AQ7nw+9lWEEew8PYguMHOXLM=",
   "lib/qrcode.js": "sha256-GK45n4EYK8nekW6cd7GV3yDMWNby1VpisIWimfG/F4A=",
   "manifest.webmanifest": "sha256-K4ZLbBDu5kebekH0zCuVgQTugd7aqd20ZHK5sdxieZA="
 };
@@ -81,6 +113,8 @@ const BERKAS = {
 /* Simpanan dipakai bersama semua aplikasi di alamat github.io yang sama, jadi yang disentuh hanya yang berawalan ini */
 const AWAL = 'lemon2-', NAMA = AWAL + VERSI;
 const alamat = u => new URL(u, registration.scope).href;
+// Halaman yang dibuka dari simpanan: aplikasi, dan halaman keluarga supaya versinya selalu sama dengan skrip yang dipakainya
+const HALAMAN = { '': './', 'index.html': './', 'edukasi/': 'edukasi/', 'edukasi/index.html': 'edukasi/' };
 // integrity: berkas dari versi lain ditolak, jadi versi yang tercampur tidak pernah terpasang
 const minta = u => new Request(alamat(u), { cache: 'no-cache', integrity: BERKAS[u] });
 
@@ -95,10 +129,10 @@ addEventListener('message', e => {
 addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || !u.href.startsWith(registration.scope)) return;   // Google Docs dan alamat lain tidak lewat sini
-  const pergi = r.mode === 'navigate', akar = new URL(registration.scope).pathname;
-  if (pergi && u.pathname !== akar && u.pathname !== akar + 'index.html') return;
+  const pergi = r.mode === 'navigate', hal = pergi ? HALAMAN[u.pathname.slice(new URL(registration.scope).pathname.length)] : null;
+  if (pergi && !hal) return;
   if (pergi) e.waitUntil(lengkapi());
-  e.respondWith(caches.open(NAMA).then(c => c.match(pergi ? alamat('./') : r, { ignoreSearch: true, ignoreVary: true })).then(ada => ada || fetch(r)));
+  e.respondWith(caches.open(NAMA).then(c => c.match(pergi ? alamat(hal) : r, { ignoreSearch: true, ignoreVary: true })).then(ada => ada || fetch(r)));
 });
 // Simpanan bisa terhapus dari luar, mis. oleh aplikasi lain di alamat yang sama: isi lagi yang kurang
 async function lengkapi() {

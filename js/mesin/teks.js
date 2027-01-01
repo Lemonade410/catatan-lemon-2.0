@@ -12,7 +12,6 @@ export const pad2 = n => (n < 10 ? '0' : '') + n;
 export const slug = s => clean(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'x';
 export const normTeks = s => ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 export const uid = p => p + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-export const withUnit = (v, unit, rapat) => { const c = clean(v); return isNum(c) ? c + (rapat ? '' : ' ') + unit : c; };
 export const ribuan = v => Math.round(v).toLocaleString('id-ID');
 
 // Tab, spasi lebar, dan spasi berderet jadi satu spasi biasa

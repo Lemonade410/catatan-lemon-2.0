@@ -1,0 +1,104 @@
+/* Hitungan: skor, ginjal, cairan, dosis, tetesan. Angka pembandingnya dihitung tangan dari rumus pedomannya, bukan disalin dari keluaran aplikasi. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { news2, qsofa, shockIndex, ginjal, imt, bbIdeal, brinkman, kehamilan, skorRS, mauriceKing, dehidrasiWHO, daldiyono } from '../js/mesin/skor.js';
+import { hollidaySegar, baris, tetesan } from '../js/mesin/cairan.js';
+import { hitungAnak, hitungDewasa, cocokAnak, slugObat } from '../js/mesin/obat.js';
+import { OBAT, SUMBER_OBAT } from '../js/data/obat.js';
+import { POMPA, pompaDosis, pompaMl } from '../js/data/dosis.js';
+import { cekBB, bbCatatan } from '../js/mesin/bb.js';
+
+const dekat = (a, b, beda = 0.05) => assert.ok(Math.abs(a - b) <= beda, a + ' seharusnya ' + b);
+const d = o => Object.assign({ anak: false, umur: 600, sex: 0, kes: 0, gcs: null, o2: 0, tanda: null }, o), sel = (r, id) => r.rows.find(x => x.id === id);
+
+test('NEWS2: pasien sehat 0, semua terburuk 19', () => {
+  assert.equal(news2(d({ rr: '16', spo2: '98', td: '120/80', n: '70', s: '37' })).total, 0);
+  const r = news2(d({ rr: '28', spo2: '88', o2: 1, td: '80/50', n: '140', s: '39,5', kes: 3 }));
+  assert.equal(r.total, 3 + 3 + 2 + 3 + 3 + 3 + 2);
+  assert.equal(r.risk, 'tinggi');
+});
+test('NEWS2: batas tiap kolom', () => {
+  const n = o => news2(d(Object.assign({ rr: '16', spo2: '98', td: '120/80', n: '70', s: '37' }, o))).total;
+  for (const [o, x] of [[{ rr: '8' }, 3], [{ rr: '11' }, 1], [{ rr: '20' }, 0], [{ rr: '21' }, 2], [{ rr: '25' }, 3], [{ spo2: '95' }, 1], [{ spo2: '93' }, 2], [{ spo2: '91' }, 3], [{ td: '110/70' }, 1], [{ td: '100/70' }, 2], [{ td: '90/60' }, 3], [{ td: '220/100' }, 3], [{ n: '91' }, 1], [{ n: '111' }, 2], [{ n: '131' }, 3], [{ n: '40' }, 3], [{ s: '36' }, 1], [{ s: '35' }, 3], [{ s: '38,1' }, 1], [{ s: '39,1' }, 2]]) assert.equal(n(o), x, JSON.stringify(o));
+});
+test('NEWS2 tidak menebak data yang kosong', () => { const r = news2(d({ rr: '20', spo2: '', td: '', n: '80', s: '37' })); assert.equal(r.ok, false); assert.deepEqual(r.miss, ['SpO2', 'TD']); });
+test('qSOFA dan shock index', () => {
+  assert.equal(qsofa(d({ rr: '22', td: '100/60', kes: 1 })).total, 3);
+  assert.equal(qsofa(d({ rr: '21', td: '101/60' })).total, 0);
+  assert.equal(shockIndex(d({ n: '120', td: '80/50' })).v, 1.5);
+});
+test('Ginjal: CKD-EPI 2021, Cockcroft-Gault, Schwartz', () => {
+  const v = (o, id) => ginjal(d(o)).list.find(x => x.id === id).v;
+  dekat(v({ cr: '1,0', umur: 50 * 12, sex: 0 }, 'ckd'), 91.69);
+  dekat(v({ cr: '0,7', umur: 60 * 12, sex: 1 }, 'ckd'), 98.95);
+  dekat(v({ cr: '1', umur: 60 * 12, sex: 0, bb: '70' }, 'cg'), 77.78);
+  dekat(v({ cr: '1', umur: 60 * 12, sex: 1, bb: '70' }, 'cg'), 66.11);
+  dekat(v({ cr: '0,5', umur: 60, tb: '110', anak: true }, 'schw'), 90.86);
+  dekat(ginjal(d({ cr: '88,4', crU: 1 })).scr, 1, 0.001);
+});
+test('IMT, BB ideal, Brinkman, usia kehamilan', () => {
+  dekat(imt('70', '175'), 22.86, 0.01);
+  assert.equal(bbIdeal('170', 0), 66); assert.equal(bbIdeal('160', 1), 52.4);
+  assert.deepEqual(brinkman('20', '30'), { v: 600, k: 'berat' });
+  const k = kehamilan(new Date(2026, 0, 1), new Date(2026, 6, 2)); assert.deepEqual([k.w, k.d], [26, 0]); assert.equal(k.hpl.toDateString(), new Date(2026, 9, 8).toDateString());
+});
+test('Dehidrasi: tabel RS, Maurice King, WHO, Daldiyono', () => {
+  assert.equal(skorRS(d({}), { rku: 0, rmata: 0, rmulut: 0, rnapas: 0, rturgor: 0, rnadi: 0 }).total, 6);
+  assert.deepEqual([skorRS(d({}), { rku: 2, rmata: 2, rmulut: 2, rnapas: 2, rturgor: 2, rnadi: 2 })].map(r => [r.total, r.cls])[0], [18, 2]);
+  assert.equal(mauriceKing(d({}), { mku: 1, mturgor: 1, mmata: 1, muub: 1, mmulut: 1, mnadi: 1 }).cls, 1);
+  assert.equal(dehidrasiWHO(d({ tanda: { mata: 1, turgor: 2 } }), { wKu: 0, wMn: 0 }).cls, 2);
+  assert.equal(dehidrasiWHO(d({ tanda: { mata: 0, turgor: 0 } }), { wKu: 0, wMn: 0 }).cls, 0);
+  const r = daldiyono(d({ td: '80/50', n: '130', kes: 1, rr: '32', bb: '60', umur: 480, tanda: { turgor: 1, akral: 1 } }), { dHaus: true });
+  assert.equal(r.total, 7); assert.equal(r.need, 2800);   // 7/15 x 10% x 60 kg
+});
+test('Cairan: rumatan dan tetesan', () => {
+  for (const [bb, v] of [[8, 800], [10, 1000], [15, 1250], [20, 1500], [25, 1600], [70, 2500]]) assert.equal(hollidaySegar(bb), v);
+  const m = tetesan('500', '8', 20); dekat(m.tpm, 20.83, 0.01); assert.equal(m.mlJam, 62.5);
+  assert.equal(tetesan('500', '0', 20), null);
+});
+test('Cairan: sepsis, rencana C, DBD, luka bakar', () => {
+  assert.deepEqual(sel(baris(60, d({}), { cond: 0 }), 'ssc').res, ['≥1.800 ml dalam 3 jam']);
+  assert.deepEqual(sel(baris(10, { anak: true, umur: 8 }, { cond: 1, dx: 2 }), 'c').res, ['300 ml dalam 1 jam', 'lalu 700 ml dalam 5 jam', 'total 1.000 ml']);
+  assert.deepEqual(sel(baris(12, { anak: true, umur: 24 }, { cond: 1, dx: 2 }), 'c').res.slice(0, 2), ['360 ml dalam 30 menit', 'lalu 840 ml dalam 2,5 jam']);
+  assert.equal(sel(baris(50, d({}), { cond: 2, dbd: 2 }), 'hs').res[0], '1.000 ml dalam 15 menit');
+  assert.deepEqual(sel(baris(70, d({}), { cond: 3, tbsa: '20', jam: '0' }), 'park').res, ['total 24 jam 5.600 ml', '8 jam pertama: 2.800 ml (350 ml/jam)', '16 jam berikutnya: 2.800 ml (175 ml/jam)']);
+  assert.equal(sel(baris(70, d({}), { cond: 3, tbsa: '20', jam: '4' }), 'park').res[1], 'sisa 4 jam dari 8 jam pertama: 2.800 ml (700 ml/jam)');
+});
+test('Dosis anak: parasetamol per kg, dengan batas dan volume sirup', () => {
+  const o = OBAT.find(x => x.n === 'Parasetamol'), oral = o.a[0];
+  const r = hitungAnak(oral, 12, 30); assert.equal(r.t, '180 mg'); assert.equal(r.ml[0], '7,5 mL sirup 120 mg/5 mL');
+  const b = hitungAnak(oral, 80, 170); assert.equal(b.z, 1000); assert.equal(b.kena, true);
+  assert.deepEqual(hitungAnak(oral, null, 30), { no: 'isi BB' });
+});
+test('Dosis anak: tidak ada obat yang melewati batas maksimalnya, di BB dan usia berapa pun', () => {
+  let n = 0;
+  for (const o of OBAT) for (const x of o.a || []) for (const [bb, u] of [[2.5, 0.3], [5, 3], [9, 10], [14, 36], [22, 84], [40, 144], [90, 200]]) {
+    const r = hitungAnak(x, bb, u);
+    if (r.z == null) continue;
+    n++;
+    assert.ok(r.a <= r.z + 1e-9, o.n + ': batas bawah lebih besar daripada batas atas');
+    if (x.maks != null) assert.ok(r.z * (x.bagi || 1) <= x.maks + 1e-6, o.n + ' ' + bb + ' kg melewati maks');
+    if (x.maksKali != null) assert.ok(r.z <= x.maksKali + 1e-6, o.n + ' ' + bb + ' kg melewati maks per kali');
+    for (const t of r.ml) assert.doesNotMatch(t, /NaN|Infinity|undefined/, o.n);
+  }
+  assert.ok(n > 500, 'hanya ' + n + ' hitungan yang diperiksa');
+});
+test('Dosis dewasa per kg berhenti di batasnya', () => assert.deepEqual(hitungDewasa([[0.9, null, 'mg', 90]], 120), ['90 mg (batas)']));
+test('Batas usia dan BB: batas bawah ikut, batas atas tidak', () => {
+  assert.equal(cocokAnak({ u0: 1, u1: 12 }, 5, 1), true); assert.equal(cocokAnak({ u0: 1, u1: 12 }, 5, 12), false); assert.equal(cocokAnak({ b0: 10 }, null, 5), null);
+});
+test('Data obat: nama unik, kode unik, dan semua sumbernya ada', () => {
+  const S = OBAT.map(o => slugObat(o.n)); assert.equal(new Set(S).size, S.length);
+  for (const o of OBAT) { assert.ok(o.b && o.b.length, o.n + ' tanpa sumber'); for (const i of o.b) assert.ok(SUMBER_OBAT[i], o.n + ': sumber nomor ' + i + ' tidak ada'); }
+});
+test('Syringe pump: mL/jam dari dosis, dan sebaliknya', () => {
+  const P = id => POMPA.find(p => p.id === id);
+  dekat(pompaMl(P('ne'), 0.1, 60, 4, 50), 4.5, 1e-9);      // 80 µg/mL; 6 µg/menit = 360 µg/jam
+  dekat(pompaMl(P('dopa'), 5, 50, 200, 50), 3.75, 1e-9);   // 4.000 µg/mL; 250 µg/menit = 15.000 µg/jam
+  dekat(pompaMl(P('vaso'), 0.03, 60, 20, 50), 4.5, 1e-9);  // 0,4 U/mL; 1,8 U/jam
+  for (const p of POMPA) for (const bb of [3, 12, 60]) dekat(pompaDosis(p, pompaMl(p, 0.1, bb, 4, 50), bb, 4, 50), 0.1, 1e-9);
+});
+test('BB yang tidak masuk akal diingatkan, gram jadi kg', () => {
+  assert.equal(bbCatatan('3.200', 'gram'), '3,2'); assert.equal(bbCatatan('3200', ''), '3,2'); assert.equal(bbCatatan('12,5', 'kg'), '12,5');
+  assert.match(cekBB('3200', 1, '1 bln'), /gram/); assert.equal(cekBB('12', 24, '2 th'), ''); assert.notEqual(cekBB('45', 24, '2 th'), '');
+});

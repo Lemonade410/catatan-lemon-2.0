@@ -7,6 +7,7 @@ export const NAMA_FORNAS = {
   'Ko-amoksiklav': 'Amoksisilin + asam klavulanat', 'Manitol 20%': 'Manitol', 'Metoprolol IV': 'Metoprolol', 'N-asetilsistein': 'N-asetil sistein',
   'Oktreotid': 'Oktreotid asetat', 'Fosfomisin': 'Fosfomisin trometamol', 'Oralit': 'Garam oralit', 'Permetrin 5%': 'Permetrin', 'Prednison/prednisolon': 'Prednison', 'Protamin': 'Protamin sulfat',
   'Vaksin rabies (VAR)': 'Vaksin rabies, untuk manusia', 'Polyvalent snake antivenin': 'Polyvalent snake antivenin', 'Polyvalent snake antivenin (Australia-Papua Nugini)': 'Polyvalent snake antivenin (Australia-Papua Nugini)',
+  'Kalium klorida': 'Kalium klorida',
   'Vaksin tetanus (TT/Td)': ['Tetanus toxoid', 'Vaksin jerap tetanus difteri (Td)'],
   'Kristaloid bolus': 'Larutan mengandung elektrolit', 'NaCl 3%': 'Larutan mengandung elektrolit', 'Dekstrosa 40%': 'Larutan mengandung karbohidrat'
 };

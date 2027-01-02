@@ -1,6 +1,6 @@
 /* Nama obat di js/data/obat.js yang berbeda dari namanya di FORNAS 2026. Yang namanya sama dicocokkan sendiri oleh pasangFornas. */
 export const NAMA_FORNAS = {
-  'Akarbosa': 'Akarbose', 'Ampisilin-sulbaktam': 'Ampisilin + sulbaktam', 'Artesunat injeksi': 'Artesunat', 'Asam valproat': 'Valproat',
+  'Akarbosa': 'Akarbose', 'Kotrimoksazol': ['Kotrimoksazol', 'Kotrimoksazol (dewasa)', 'Kotrimoksazol forte (dewasa)'], 'Ampisilin-sulbaktam': 'Ampisilin + sulbaktam', 'Artesunat injeksi': 'Artesunat', 'Asam valproat': 'Valproat',
   'Budesonid nebul': 'Budesonid', 'Dabigatran': 'Dabigatran eteksilat',
   'DHP (dihidroartemisinin-piperakuin)': 'Dihidroartemisinin + piperakuin', 'Heparin': 'Heparin, Na (non porcine)', 'HTIG': 'Human tetanus imunoglobulin',
   'Insulin glargin': 'Insulin glargine', 'Insulin reguler': 'Insulin regular', 'Ipratropium': 'Ipratropium + salbutamol', 'Kalsium glukonas 10%': 'Kalsium glukonat',

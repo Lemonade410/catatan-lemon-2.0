@@ -3,6 +3,7 @@
    Hanya dari sumber yang benar-benar dibaca; obat yang belum ada di sini tampil "Belum bersumber". */
 export const FARMAKO = {
 "abakavir":["Diubah menjadi karbovir trifosfat yang menghambat reverse transcriptase HIV-1.","Bioavailabilitas ±83%. Waktu paruh ±1,5 jam. Diurai alkohol dehidrogenase dan glukuronil transferase, bukan CYP.",[563]],
+"abakavir-lamivudin":["Abakavir diubah menjadi karbovir trifosfat dan lamivudin menjadi trifosfat; keduanya menghambat reverse transcriptase HIV-1 dengan memutus rantai DNA.","Waktu paruh abakavir ±1,45 jam; lamivudin 13–19 jam (intrasel).",[743]],
 "abirateron-asetat":["Diubah menjadi abirateron, penghambat CYP17 sehingga sintesis androgen di testis, adrenal, dan tumor terhambat.","Waktu paruh terminal rata-rata ±12 ± 5 jam.",[682]],
 "adenosin":["Memperlambat hantaran di nodus AV sehingga jalur reentri lewat nodus AV terputus dan irama sinus kembali.","Waktu paruh <10 detik. Cepat diambil sel darah merah dan endotel pembuluh, lalu difosforilasi menjadi AMP atau dideaminasi menjadi inosin. Tidak butuh hati atau ginjal untuk aktif atau inaktif. Dalam uji, 60% pasien kembali ke irama sinus dalam 1 menit setelah 6 mg, 92% setelah 12 mg.",[321]],
 "afatinib":["Mengikat ireversibel dan menghambat EGFR, HER2, HER4.","Waktu paruh eliminasi 37 jam.",[688]],
@@ -482,7 +483,9 @@ export const FARMAKO = {
 "tenofovir-alafenamid-fumarat":["Prodrug yang dihidrolisis menjadi tenofovir lalu difosforilasi menjadi tenofovir difosfat, penghambat reverse transcriptase HBV.","Puncak ±0,5 jam; waktu paruh plasma ±0,5 jam. Dihidrolisis karboksilesterase 1 di hepatosit. Makanan berlemak menaikkan paparan ±65%.",[561]],
 "tenofovir-disoproksil-fumarat":["Tenofovir, analog adenosin monofosfat, menghambat reverse transcriptase HIV-1 dan HBV.","Bioavailabilitas ±25% (puasa). Puncak ±1 jam. Waktu paruh terminal ±17 jam. Keluar lewat filtrasi glomerulus dan sekresi tubulus.",[560]],
 "tenofovir-disoproksil-fumarat-emtrisitabin":["Kombinasi dua penghambat reverse transcriptase analog nukleosida.","Belum bersumber.",[569]],
+"tenofovir-disoproksil-fumarat-lamivudin":["Kombinasi NRTI: lamivudin trifosfat dan tenofovir memutus rantai DNA virus lewat hambatan reverse transcriptase.","Waktu paruh lamivudin 5–7 jam; tenofovir ±17 jam.",[745]],
 "tenofovir-lamivudin-dolutegravir":["Dolutegravir menghambat transfer untai integrase; lamivudin dan tenofovir difosforilasi lalu menghentikan rantai reverse transcriptase.","Dolutegravir puncak ±2,5 jam, waktu paruh ±14 jam. Waktu paruh lamivudin 5–7 jam, tenofovir 12–18 jam.",[568]],
+"tenofovir-lamivudin-efavirenz":["Efavirenz NNRTI; lamivudin dan tenofovir disoproksil NRTI yang menghambat reverse transcriptase.","Waktu paruh efavirenz ±40–76 jam, lamivudin 5–7 jam, tenofovir ±17 jam.",[744]],
 "teofilin":["Diduga menghambat fosfodiesterase III (dan sedikit IV); mekanisme pastinya belum diketahui.","Waktu paruh rata-rata ±8 jam (dewasa asma sehat tidak merokok ±8,7 jam). Demetilasi oleh CYP1A2.",[538]],
 "terazosin":["Menghambat selektif reseptor alfa-1: otot polos prostat dan leher kandung kemih relaksasi dan tahanan pembuluh perifer turun.","Diserap hampir lengkap; makanan menunda puncak ±40 menit. Puncak ±1 jam. Waktu paruh ±12 jam. Ikatan protein 90–94%.",[510]],
 "terbinafin":["Antijamur alilamin: menghambat skualen epoksidase sehingga biosintesis ergosterol terhambat dan sel jamur mati.","Oral: diserap >70%, bioavailabilitas ±40% karena lintas pertama, kadar puncak dalam 2 jam. Ikatan protein >99%. Waktu paruh efektif ±36 jam; di jaringan 200–400 jam. ±70% keluar lewat urine.",[147]],
@@ -541,6 +544,7 @@ export const FARMAKO = {
 "vorikonazol":["Antijamur triazol; mekanisme tidak terbaca di bagian label yang kubaca.","Belum bersumber.",[573]],
 "warfarin":["Menurunkan sintesis faktor pembekuan yang bergantung vitamin K (II, VII, IX, X) serta protein C dan S, kemungkinan dengan menghambat VKORC1. Efek mulai dalam 24 jam, puncak 72–96 jam.","Oral: diserap hampir sempurna, kadar puncak dalam 4 jam. Ikatan protein ±99%. Dimetabolisme di hati, terutama CYP2C9, menjadi metabolit tidak aktif. Waktu paruh efektif 20–60 jam (rata-rata ±40). Sampai 92% keluar lewat urine sebagai metabolit.",[243]],
 "zidovudin":["Analog nukleosida; setelah difosforilasi menjadi ZDV-TP menghambat reverse transcriptase lewat terminasi rantai DNA.","Bioavailabilitas oral ±64%. Waktu paruh 0,5–3 jam. Diurai di hati menjadi glukuronida.",[566]],
+"zidovudin-lamivudin":["Keduanya difosforilasi menjadi trifosfat aktif yang menghambat reverse transcriptase dengan memutus rantai DNA.","Waktu paruh lamivudin ±5–7 jam; zidovudin ±0,5–3 jam.",[746]],
 "zink":["Mikronutrien.","Belum bersumber.",[53]],
 "zonisamid":["Mekanisme antikejang belum diketahui; diduga lewat kanal natrium dan kanal kalsium tipe T.","Puncak 2–6 jam. Waktu paruh ±63 jam. Direduksi CYP3A4; keluar terutama lewat ginjal.",[618]]
 };

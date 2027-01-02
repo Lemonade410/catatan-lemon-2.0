@@ -116,3 +116,45 @@ test('BB yang tidak masuk akal diingatkan, gram jadi kg', () => {
   assert.equal(bbCatatan('3.200', 'gram'), '3,2'); assert.equal(bbCatatan('3200', ''), '3,2'); assert.equal(bbCatatan('12,5', 'kg'), '12,5');
   assert.match(cekBB('3200', 1, '1 bln'), /gram/); assert.equal(cekBB('12', 24, '2 th'), ''); assert.notEqual(cekBB('45', 24, '2 th'), '');
 });
+
+/* ---------- Kalkulator obat dan FORNAS ---------- */
+test('Kalkulator obat: sediaan FORNAS terbaca', async () => {
+  const { bacaSediaan } = await import('../js/mesin/kalkulator.js');
+  const s = t => { const r = bacaSediaan(t); return r && [r.bentuk, r.jumlah, r.sat, r.kadar]; };
+  assert.deepEqual(s('sir 120 mg/5 mL'), ['cair', 120, 'mg', 24]);
+  assert.deepEqual(s('inj 2%'), ['cair', 20, 'mg', 20]);                 // 2 g/100 mL
+  assert.deepEqual(s('inj 1.000 mg'), ['serbuk', 1000, 'mg', null]);
+  assert.deepEqual(s('inj 0,05 mg/mL (i.m./i.v.)'), ['cair', 0.05, 'mg', 0.05]);
+  assert.deepEqual(s('inj 5 mcg/mL (i.v.)'), ['cair', 0.005, 'mg', 0.005]);
+  assert.deepEqual(s('inj 1,2 juta IU/mL (i.m.)'), ['cair', 1200000, 'IU', 1200000]);
+  assert.deepEqual(s('tab 500 mg*'), ['padat', 500, 'mg', null]);
+  assert.equal(bacaSediaan('gel 2%'), null);
+});
+test('Kalkulator obat: mL, tablet, vial, tetes, dan infus kontinu', async () => {
+  const { bacaSediaan, hitungObat, infusKontinu } = await import('../js/mesin/kalkulator.js');
+  let r = hitungObat({ dosis: 15, sat: 'mg', perKg: true, bb: 20, sed: bacaSediaan('sir 120 mg/5 mL') });
+  assert.equal(r.dosis, 300); assert.equal(r.ml, 12.5);                   // 15 × 20 = 300 mg; 300 / 24 mg/mL
+  r = hitungObat({ dosis: 750, sat: 'mg', sed: bacaSediaan('tab 500 mg') }); assert.equal(r.tablet, 1.5);
+  r = hitungObat({ dosis: 2, sat: 'g', sed: bacaSediaan('inj 1.000 mg'), larut: 10, encer: 100, lama: 30, faktor: 20 });
+  assert.equal(r.ml, 20); assert.equal(r.vial, 2); assert.equal(r.infus.volume, 120); assert.equal(r.infus.mlJam, 240); assert.equal(r.infus.tpm, 80);   // 120 mL × 20 tetes / 30 menit
+  assert.ok(hitungObat({ dosis: 1, sat: 'IU', sed: bacaSediaan('inj 30 mg/mL') }).beda);
+  assert.deepEqual(hitungObat({ dosis: 1, sat: 'g', sed: bacaSediaan('inj 1.000 mg') }).miss, ['pelarut vial']);
+  r = infusKontinu({ dosis: 0.1, sat: 'mcg', waktu: 'menit', perKg: true, bb: 60, jumlah: 4, vol: 50 });
+  dekat(r.mlJam, 4.5, 1e-9);                                              // 0,1 × 60 × 60 = 360 µg/jam; 4 mg/50 mL = 80 µg/mL
+});
+test('FORNAS 2026: isi lengkap dan obat aplikasi terpasang', async () => {
+  const { FORNAS } = await import('../js/data/fornas.js'), { NAMA_FORNAS } = await import('../js/data/fornas-nama.js'), { pasangFornas } = await import('../js/mesin/obat.js');
+  const K = new Set(['darurat', 'nyeri', 'antibiotik', 'cerna', 'napas', 'alergi', 'saraf', 'jantung', 'darah', 'gula', 'cairan', 'virus', 'obgyn', 'bius', 'kulit', 'mata', 'kemih', 'vaksin', 'kanker', 'lain']);
+  assert.ok(FORNAS.length > 600);
+  assert.equal(new Set(FORNAS.map(f => f.n)).size, FORNAS.length, 'nama FORNAS dobel');
+  for (const f of FORNAS) { assert.ok(K.has(f.k), f.n + ' kelompok ' + f.k); for (const e of f.e) assert.ok(typeof e[0] === 'string' && e[1] >= 10 && e[1] <= 233 && typeof e[2] === 'string' && Array.isArray(e[3]), f.n); }
+  const byN = new Set(FORNAS.map(f => f.n)); for (const [a, b] of Object.entries(NAMA_FORNAS)) { assert.ok(OBAT.some(o => o.n === a), 'obat ' + a); [].concat(b).forEach(n => assert.ok(byN.has(n), 'FORNAS ' + n)); }
+  const P = pasangFornas(OBAT, FORNAS, NAMA_FORNAS);
+  assert.equal(P.pas.get('Parasetamol')[0].n, 'Parasetamol'); assert.equal(P.pas.get('Ko-amoksiklav')[0].n, 'Amoksisilin + asam klavulanat');
+  assert.ok(!P.sisa.some(f => f.n === 'Parasetamol'));
+});
+test('Indikasi, sumber per baris, dan farmakologi menunjuk sumber yang ada', async () => {
+  const { FARMAKO } = await import('../js/data/obat-farmako.js'), slug = new Set(OBAT.map(o => slugObat(o.n))), ok = i => Number.isInteger(i) && SUMBER_OBAT[i];
+  for (const o of OBAT) { for (const x of o.i || []) assert.ok(x[0] && ok(x[1]), o.n + ' indikasi'); for (const d of o.d || []) if (d[3] != null) assert.ok(ok(d[3]), o.n + ' sumber baris'); }
+  for (const [k, x] of Object.entries(FARMAKO)) { assert.ok(slug.has(k), 'farmako ' + k); assert.ok(x[0] && x[1] && x[2].length && x[2].every(ok), 'farmako ' + k); }
+});

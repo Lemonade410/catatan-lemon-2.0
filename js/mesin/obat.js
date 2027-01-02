@@ -40,3 +40,16 @@ export function rumusAnak(x) {
 }
 // Dosis dewasa yang ditulis per kg: [[a, z, satuan, maks], …] -> ['54 mg', …]
 export const hitungDewasa = (H, bb) => (H || []).map(([a, z, u, maks]) => { const b = v => (maks && v > maks ? maks : v), x = b(a * bb), y = b((z || a) * bb); return rentang(x, y) + ' ' + u + (maks && y === maks ? ' (batas)' : ''); });
+
+/* Pasangan obat di aplikasi dengan FORNAS 2026: nama sama (setelah dibuang garam dan kurungnya), nama lainnya, atau daftar NAMA_FORNAS.
+   -> { pas: Map(nama obat -> [baris FORNAS]), sisa: baris FORNAS yang belum punya obat di aplikasi } */
+const kunciF = s => s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\b(sodium|natrium|hcl|hbr|kalium)\b/g, ' ').replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ').trim();
+export function pasangFornas(OBAT, FORNAS, NAMA) {
+  const F = new Map(); FORNAS.forEach(f => { F.set(kunciF(f.n), f); const m = /\((.*?)\)/.exec(f.n); if (m && !F.has(kunciF(m[1]))) F.set(kunciF(m[1]), f); });
+  const byN = new Map(FORNAS.map(f => [f.n, f])), pas = new Map(), dipakai = new Set();
+  OBAT.forEach(o => {
+    const L = NAMA[o.n] ? [].concat(NAMA[o.n]).map(n => byN.get(n)).filter(Boolean) : [o.n].concat((o.al || '').split(',')).map(kunciF).filter(Boolean).map(k => F.get(k)).filter(Boolean).slice(0, 1);
+    if (L.length) { pas.set(o.n, L); L.forEach(f => dipakai.add(f.n)); }
+  });
+  return { pas, sisa: FORNAS.filter(f => !dipakai.has(f.n)) };
+}

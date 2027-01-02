@@ -2,6 +2,7 @@
 const gerak = id => () => import('./a-animasi.js').then(m => m.alatGerak(id));
 export const ALAT = [
   { id: 'dosis', nama: 'Obat dan dosis', ket: 'Dewasa dan anak, dihitung per BB', ikon: 'obat', kata: 'obat dosis anak dewasa per bb formularium fornas', muat: () => import('./a-dosis.js') },
+  { id: 'kalkulator', nama: 'Kalkulator obat', ket: 'Dosis ke mL, tablet, tetes, dan mL/jam', ikon: 'hitung', kata: 'kalkulator obat dosis ml tablet pengenceran vial infus tetes tpm ml jam sediaan', muat: () => import('./a-kalkulator.js') },
   { id: 'ekg', nama: 'EKG', ket: '131 topik: gambar, ciri, jebakan, langkah IGD', ikon: 'ekg', kata: 'ekg ecg elektrokardiogram aritmia stemi iskemia blok irama', muat: () => import('./a-ekg.js') },
   { id: 'irama', nama: 'EKG berjalan', ket: 'Impuls di jantung dan jejaknya, 13 irama', ikon: 'main', gerak: true, kata: 'animasi ekg irama aritmia hantaran impuls sa av his blok af flutter svt vt vf rbbb lbbb wpw', muat: gerak('ekg-berjalan') },
   { id: 'ttv', nama: 'Skor TTV', ket: 'NEWS2, qSOFA, shock index, PEWS, PAT', ikon: 'detak', kata: 'news2 qsofa shock index pews pat map sepsis perburukan', muat: () => import('./a-ttv.js') },

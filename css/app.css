@@ -325,6 +325,18 @@ body[data-v=cppt] .isi { overflow: hidden; }
 .ob-lain { margin-block: -7px; }
 .ob-sumber ul { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 .ob-sumber a { display: inline-block; padding: 3px 0; }
+.ob-ind { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; list-style: disc; font-size: 15px; line-height: 1.45; }
+.ob-sb { display: block; font-size: 13px; color: var(--tinta-2); overflow-wrap: anywhere; }
+.ob-belum { padding: 8px 12px; border-radius: 8px; border: 1.5px dashed var(--garis); font-size: 14.5px; line-height: 1.45; }
+.ob-fornas .ob-fe { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-top: 1px solid var(--garis); font-size: 14.5px; line-height: 1.45; }
+.ob-fe ul { padding-left: 18px; list-style: disc; }
+.ob-fe small { color: var(--tinta-2); }
+.ob-kalk > div { padding-top: 8px; }
+.ob-pilih { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 52px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--garis); background: none; color: var(--tinta); text-align: left; font: inherit; cursor: pointer; }
+.ob-pilih small { font-size: 14px; color: var(--tinta-2); }
+@media (hover: hover) { .ob-pilih:hover { background: var(--kertas-2); } }
+.kalk { display: flex; flex-direction: column; gap: 12px; }
+.kalk-kaki { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (hover: hover) { .ob-d > summary:hover, .ob-pakai:hover { background: var(--kertas-2); } }
 @media (pointer: coarse) { .pil--kecil, .ob-pakai, .ob-lain > summary { min-height: 44px; } .ob-pakai { width: 44px; height: 44px; } }
 @container (min-width: 520px) {   /* keperluan di kiri, dosis di kanan */

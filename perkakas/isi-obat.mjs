@@ -2,11 +2,17 @@
    Pemakaian: node perkakas/isi-obat.mjs isi.json
    isi.json: { "Nama obat": { i: [[indikasi, nomorSumber]], d: [[keperluan, dosis, 0, nomorSumber]], f: [farmakodinamik, farmakokinetik, [nomorSumber]], sumber: [[judul, url]] } }
    sumber baru ditambahkan di akhir SUMBER_OBAT; nomor sumber boleh ditulis "+0", "+1" untuk sumber baru di berkas isi ini.
-   Obat yang belum ada di obat.js dibuat sebagai baris baru bila isinya membawa n, k, dan s. */
+   Obat yang belum ada di obat.js dibuat sebagai baris baru bila isinya membawa baru: {k, s}, atau baru: true untuk mengambil kelompok dan sediaan dari FORNAS. */
 import fs from 'node:fs';
 import { slugObat } from '../js/mesin/obat.js';
 const akar = new URL('..', import.meta.url).pathname, pObat = akar + 'js/data/obat.js', pFk = akar + 'js/data/obat-farmako.js';
 const ISI = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+// "baru": true mengambil kelompok dan sediaan dari baris FORNAS dengan nama yang sama persis
+const { FORNAS } = await import(akar + 'js/data/fornas.js');
+for (const [n, x] of Object.entries(ISI)) if (x.baru === true) {
+  const f = FORNAS.find(q => q.n === n); if (!f) throw new Error('tidak ada di FORNAS: ' + n);
+  x.baru = { k: f.k, s: [...new Set(f.e.flatMap(e => e[3].map(v => Array.isArray(v) ? v[0] : v)))].join(', '), ...(x.al ? { al: x.al } : {}) };
+}
 let teks = fs.readFileSync(pObat, 'utf8');
 const { SUMBER_OBAT } = await import(pObat + '?' + Date.now());
 const js = v => JSON.stringify(v);
@@ -21,7 +27,7 @@ for (const [n, x] of Object.entries(ISI)) {
   if (x.f) FK[slugObat(n)] = [x.f[0], x.f[1], x.f[2].map(s => nom(x, s))];
   if (i < 0) {
     if (!x.baru) throw new Error('tidak ada di obat.js: ' + n);
-    const o = { n, k: x.baru.k }; if (x.baru.al) o.al = x.baru.al; if (I.length) o.i = I; if (D.length) o.d = D; if (x.baru.p) o.p = x.baru.p; o.s = x.baru.s; o.f = 1; o.b = [...new Set([...I, ...D].map(r => r[r.length - 1]))];
+    const o = { n, k: x.baru.k }; if (x.baru.al) o.al = x.baru.al; if (I.length) o.i = I; if (D.length) o.d = D; if (x.a) o.a = x.a; if (x.baru.p) o.p = x.baru.p; o.s = x.baru.s; o.f = 1; o.b = [...new Set([...I, ...D].map(r => r[r.length - 1]))];
     const l = '{' + Object.entries(o).map(([k, v]) => k + ':' + js(v)).join(',') + '},';
     const nama = q => JSON.parse(q.match(/^\{n:("[^"]*")/)[1]), awal = baris.findIndex(q => q.startsWith('export const OBAT')) + 1, akhir = baris.findIndex((q, k) => k > awal && q === '];');
     let j = awal; while (j < akhir && nama(baris[j]).localeCompare(n, 'id') < 0) j++;

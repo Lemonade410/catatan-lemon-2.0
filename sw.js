@@ -1,7 +1,7 @@
 /* Catatan Lemon 2.0: seluruh berkas aplikasi disimpan di perangkat, supaya terbuka cepat dan tetap jalan tanpa sinyal.
    Catatan pasien tidak pernah lewat sini.
    VERSI dan BERKAS ditulis oleh perkakas/versi.mjs. Jalankan itu setiap sebelum push, kalau tidak perangkat tetap memakai versi lama. */
-const VERSI = '2027-01-02-72e89607';
+const VERSI = '2027-01-02-c03b4fba';
 const BERKAS = {
   "css/animasi.css": "sha256-offDJ3tkSzWz/bM4fODwd36s0zbMoO5sQJeBszRSics=",
   "css/app.css": "sha256-6JDWUm4j/c9U3mEah86tYKiuUICp+Fbr5L7mcUZUJ4g=",
@@ -52,8 +52,8 @@ const BERKAS = {
   "js/data/fornas.js": "sha256-x+mj323SAxPLRoUEZ4qvvJUTUM+o2MjFsjWDK5W7kTw=",
   "js/data/guideline.js": "sha256-H3mEkEbEr9rhttbV5x3EXeEj1Ho5o8ePzjsa2bXlWHk=",
   "js/data/isian.js": "sha256-InRsDOmbHXgQfeZBzq6Ej4eeRxFGWgqgMUbJXCf4NGs=",
-  "js/data/obat-farmako.js": "sha256-LTel6H8frkSEMlCRjnErPKgc/RoJdajTsWPdWf9OnsA=",
-  "js/data/obat.js": "sha256-SH4IHZmjxk/qLUleMRefTg4z4nZTcCkTrH4mgg6aNM8=",
+  "js/data/obat-farmako.js": "sha256-JOMGmMNcGFMM9Rj2wL/PsR1NbLop7YFfo72+3OVwk/w=",
+  "js/data/obat.js": "sha256-17BSkuGSjp32W96PZdiyRVrFMAT0nDTDofDBTDRsxjI=",
   "js/data/sambung.js": "sha256-/SY4SDQ5bf0e1pqPnOeW/HDTAWmw0dmp37JfhkaQhfA=",
   "js/data/singkatan.js": "sha256-3/dFAelxqTHOzLacMS+TEYR2LOapZm0O6rIoWppxsYA=",
   "js/data/skor-tambahan.js": "sha256-wo83ZqLCMKJWvirDQkyDWLqfvLe/en0aHolg6aimHqQ=",
@@ -75,7 +75,7 @@ const BERKAS = {
   "js/mesin/kalkulator.js": "sha256-jLCq4go62pADkod5Q6kk4vDfYkw0fjAQ6MNoktgD3dU=",
   "js/mesin/kartu.js": "sha256-D51I3q2zyLTYutJ0uIpCOKVmVcS837ZFJjaO8mSYYt4=",
   "js/mesin/lab.js": "sha256-PUQQbYwl/8g4B5oI2drYl7eZpw3QCD+xbW5MmzQC8KE=",
-  "js/mesin/obat.js": "sha256-FVuxgaiCo+uZ/20YtjvxLDMUMVmMYqX6eUxRTQl/MMo=",
+  "js/mesin/obat.js": "sha256-RMX9rCyWXy9WabrUsi8jncv2/tazWXgRWdlMNG8RZ6U=",
   "js/mesin/resep.js": "sha256-lnHjzvBBSxOacynWJpwdOIgsfDnitZ/CxjXowxT9bmQ=",
   "js/mesin/resusitasi.js": "sha256-7qI793ED8kj5bdHiBNdNZf3M7IF+O8Of7eAYBLB9kwk=",
   "js/mesin/skor.js": "sha256-Wmm7zkb09O17A6ss/fvCpjvAk/hWrYKwzCcIuSWx/R0=",

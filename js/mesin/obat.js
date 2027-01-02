@@ -33,8 +33,8 @@ export function hitungAnak(x, bb, umur) {
 // Rumus yang dipakai, supaya hitungannya bisa dicek
 export function rumusAnak(x) {
   if (x.a == null) return '';
-  const m = v => angkaDosis(v) + ' ' + x.u.replace('/jam', ''), dw = x.dw ? ' (dosis dewasa)' : '';
-  return tulis(x.a) + (x.z ? '–' + tulis(x.z) : '') + ' ' + (/\/jam$/.test(x.u) ? x.u.replace('/jam', '/kg/jam') : x.u + '/kg') + (x.bagi ? '/hari dibagi ' + x.bagi : '') +
+  const m = v => angkaDosis(v) + ' ' + x.u.replace(/\/(jam|menit)$/, ''), dw = x.dw ? ' (dosis dewasa)' : '';
+  return tulis(x.a) + (x.z ? '–' + tulis(x.z) : '') + ' ' + (/\/(jam|menit)$/.test(x.u) ? x.u.replace(/\/(jam|menit)$/, '/kg/$1') : x.u + '/kg') + (x.bagi ? '/hari dibagi ' + x.bagi : '') +
     (x.min != null ? ', min ' + m(x.min) : '') + (x.maks != null ? ', maks ' + m(x.maks) + (x.bagi ? '/hari' : '') + dw : '') + (x.maksKali != null ? ', maks ' + m(x.maksKali) + ' per kali' + dw : '') +
     (x.maks == null && x.maksKali == null && x.b1 == null && !(x.u1 <= 24) ? ', batas atas tidak tertulis di sumber' : '');
 }

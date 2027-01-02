@@ -412,6 +412,30 @@ body[data-v=cppt] .isi { overflow: hidden; }
 .gl-tabel th, .gl-tabel td { padding: 7px 9px; text-align: left; vertical-align: top; border-top: 1px solid var(--garis); min-width: 96px; }
 .gl-tabel thead th { border-top: 0; font-weight: 650; color: var(--tinta-2); }
 .gl-tabel tbody th { font-weight: 650; }
+/* Timer resusitasi */
+.rs-jalan { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 2px solid var(--garis-2); border-radius: 16px; background: var(--kertas); }
+.rs-jalan--cek { border-color: var(--bahaya); }
+.rs-jalan--henti { opacity: .85; }
+.rs-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rs-total { font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.rs-siklus { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.rs-jalan--cek .rs-siklus b { color: var(--bahaya); }
+.rs-bar { width: 100%; height: 10px; accent-color: var(--utama); }
+.rs-epi { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.rs-epi--boleh b { color: var(--utama); } .rs-epi--lewat b { color: var(--bahaya); }
+.rs-aksi, .rs-grup { display: flex; flex-direction: column; gap: 10px; }
+.rs-grup h3 { margin: 0; font-size: 15px; }
+.rs-pils { display: flex; flex-wrap: wrap; gap: 8px; }
+.rs-baris { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.rs-baris > .medan { flex: 1 1 140px; }
+.rs-j { max-width: 160px; }
+.rs-obat { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.rs-obat > div { display: flex; flex-direction: column; gap: 4px; }
+.rs-obat small { color: var(--tinta-2); font-size: 13px; line-height: 1.4; }
+.rs-tb { min-height: 52px; }
+.rs-saran { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--sakura-2); font-size: 15px; }
+.rs-log { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.rs-log li { display: grid; grid-template-columns: 74px 56px 1fr; gap: 8px; padding: 5px 0; border-top: 1px solid var(--garis); }
 .istilah > div { display: grid; grid-template-columns: minmax(92px, 28%) 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--garis); }
 .istilah dt { font-weight: 700; overflow-wrap: anywhere; }
 

@@ -2,7 +2,7 @@
 
 catatan lemon kedua
 
-Aplikasi catatan CPPT per bed untuk dokter jaga. Tempelan EMR dan lab dirapikan, lalu disalin sebagai konsul WhatsApp atau SOAP. Ada juga tugas jaga, lapor bayi, edukasi dengan animasi dan QR, obat dan dosis, EKG, ringkasan guideline, skor klinis, dan kalkulator cairan.
+Aplikasi catatan CPPT per bed untuk dokter jaga. Tempelan EMR dan lab dirapikan, lalu disalin sebagai konsul WhatsApp atau SOAP. Ada juga tugas jaga, lapor bayi, timer resusitasi, edukasi dengan animasi dan QR, obat dan dosis, EKG, ringkasan guideline, skor klinis, dan kalkulator cairan.
 
 Alamat aplikasi: https://lemonade410.github.io/catatan-lemon-2.0/
 Halaman keluarga pasien, dibuka dari QR: https://lemonade410.github.io/catatan-lemon-2.0/edukasi/?t=kode-topik
@@ -63,7 +63,7 @@ Materi dari buku Rekomendasi TKMKB ada di `js/data/tkmkb.js` dan tampil sebagai 
 | `js/elemen.js`, `js/ui.js` | pembuat elemen dan ikon; dialog, pemberitahuan, isian |
 | `js/simpan.js`, `js/setelan.js` | catatan terenkripsi, pengaturan, template |
 | `js/versi.js`, `sw.js` | simpanan untuk pemakaian tanpa sinyal, pergantian versi |
-| `js/mesin/` | perapi tempelan, skor, cairan, gizi, resep, alergi |
+| `js/mesin/` | perapi tempelan, skor, cairan, gizi, resep, alergi, hitungan timer resusitasi |
 | `js/data/obat.js` | obat dan dosis dewasa serta anak, satu baris satu obat, dengan nomor sumbernya |
 | `js/data/guideline.js` | ringkasan guideline, satu baris satu kartu, dengan sumber per halaman |
 | `js/data/isian.js`, `js/data/skor-tambahan.js` | bentuk klik skor dari Doc dan penghitungnya; skor lain beserta sumbernya |

@@ -17,7 +17,7 @@ export const KEL = ['Darurat', 'Jantung dan napas', 'Infeksi', 'Saraf dan kepala
 export const kartuTkmkb = () => TKMKB.map(t => Object.assign({ kel: KEL[KEL.length - 1], acuan: BUKU_TKMKB + ', hal ' + t.hal, kat: 'TKMKB 2025, hal ' + t.hal, kurasi: false, kata: 'tkmkb bpjs audit klaim koding rekam medis' }, t));
 const KEL_DOC = { 'gl-resusitasi': 'Darurat', 'gl-anafilaksis': 'Darurat', 'gl-sepsis': 'Infeksi', 'gl-ska': 'Jantung dan napas', 'gl-stroke': 'Saraf dan kepala', 'gl-kad': 'Metabolik dan saluran cerna', 'gl-elektrolit': 'Metabolik dan saluran cerna', 'gl-diare-anak': 'Anak' };
 // Alat dan skor untuk kartu guideline yang isinya dari Doc
-const LIHAT_DOC = { 'gl-kad': [['#alat-elektrolit', 'Anion gap dan Na koreksi'], ['#alat-cairan', 'Hitung cairan']], 'gl-elektrolit': [['#alat-elektrolit', 'Na, Ca, dan anion gap']], 'gl-diare-anak': [['#alat-dehidrasi', 'Derajat dehidrasi'], ['#alat-cairan', 'Hitung cairan']] };
+const LIHAT_DOC = { 'gl-resusitasi': [['#alat-resusitasi', 'Timer resusitasi']], 'gl-kad': [['#alat-elektrolit', 'Anion gap dan Na koreksi'], ['#alat-cairan', 'Hitung cairan']], 'gl-elektrolit': [['#alat-elektrolit', 'Na, Ca, dan anion gap']], 'gl-diare-anak': [['#alat-dehidrasi', 'Derajat dehidrasi'], ['#alat-cairan', 'Hitung cairan']] };
 /* Kartu guideline dari Doc digabung dengan ringkasan di js/data/guideline.js. Kode yang sama: isi Doc yang dipakai, kecuali
    acuan di Doc masih edisi lama yang tertulis di "ganti", atau kartu di Doc belum berubah sejak ringkasannya ditulis ("sama") */
 function gabungGuideline(tabel) {

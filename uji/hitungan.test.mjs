@@ -158,3 +158,9 @@ test('Indikasi, sumber per baris, dan farmakologi menunjuk sumber yang ada', asy
   for (const o of OBAT) { for (const x of o.i || []) assert.ok(x[0] && ok(x[1]), o.n + ' indikasi'); for (const d of o.d || []) if (d[3] != null) assert.ok(ok(d[3]), o.n + ' sumber baris'); }
   for (const [k, x] of Object.entries(FARMAKO)) { assert.ok(slug.has(k), 'farmako ' + k); assert.ok(x[0] && x[1] && x[2].length && x[2].every(ok), 'farmako ' + k); }
 });
+test('Dosis dewasa per kg selalu berupa daftar [a, z, satuan, maks]', () => {
+  for (const o of OBAT) for (const d of o.d || []) if (d[2]) {
+    assert.ok(Array.isArray(d[2]), o.n + ': ' + d[0]);
+    for (const x of d[2]) assert.ok(typeof x[0] === 'number' && typeof x[2] === 'string', o.n + ': ' + d[0]);
+  }
+});

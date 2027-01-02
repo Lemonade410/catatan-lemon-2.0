@@ -29,7 +29,10 @@ for (const [n, x] of Object.entries(ISI)) {
     teks = baris.join('\n'); continue;
   }
   let l = baris[i];
-  if (I.length) { l = l.replace(/,i:\[\[.*?\]\](?=,[a-z]+:)/, ''); l = l.replace(/^(\{n:"[^"]*",k:"[^"]*"(?:,al:"[^"]*")?)/, '$1,i:' + js(I)); }
+  if (I.length) {   // indikasi lama dipertahankan, yang baru ditambahkan bila teksnya belum ada
+    const lamaI = l.match(/,i:(\[\[.*?\]\])(?=,[a-z]+:)/), gabung = (lamaI ? JSON.parse(lamaI[1]) : []).filter(r => !I.some(q => q[0] === r[0])).concat(I);
+    if (lamaI) l = l.replace(lamaI[0], ''); l = l.replace(/^(\{n:"[^"]*",k:"[^"]*"(?:,al:"[^"]*")?)/, '$1,i:' + js(gabung));
+  }
   if (D.length) {
     const lama = l.match(/,d:(\[\[.*?\]\])(?=,(?:a|p|s|f|b|lihat|i):)/);
     const baru = lama ? JSON.parse(lama[1]).filter(r => !D.some(q => q[0] === r[0])).concat(D) : D;

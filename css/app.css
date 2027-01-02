@@ -392,6 +392,14 @@ body[data-v=cppt] .isi { overflow: hidden; }
 .luar-sendiri .ket { grid-column: 1 / -1; }
 .tabel-gl > div { padding: 10px 0; border-top: 1px solid var(--garis); }
 .tabel-gl dt { font-weight: 700; }
+.lipat--materi .lipat-isi { gap: 10px; line-height: 1.55; }
+.lipat--materi h3 { margin-top: 8px; font-size: 16px; }
+.lipat--materi ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.gl-tabel { overflow-x: auto; max-width: 100%; border: 1px solid var(--garis); border-radius: 10px; }
+.gl-tabel table { border-collapse: collapse; font-size: 14px; line-height: 1.4; min-width: 100%; }
+.gl-tabel th, .gl-tabel td { padding: 7px 9px; text-align: left; vertical-align: top; border-top: 1px solid var(--garis); min-width: 96px; }
+.gl-tabel thead th { border-top: 0; font-weight: 650; color: var(--tinta-2); }
+.gl-tabel tbody th { font-weight: 650; }
 .istilah > div { display: grid; grid-template-columns: minmax(92px, 28%) 1fr; gap: 12px; padding: 7px 0; border-top: 1px solid var(--garis); }
 .istilah dt { font-weight: 700; overflow-wrap: anywhere; }
 

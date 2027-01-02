@@ -31,8 +31,8 @@ test('sw.js cocok dengan isi berkas (kalau gagal: node perkakas/versi.mjs)', () 
 test('Semua berkas yang diimpor ada', () => { for (const f of jangkauan('js/main.js')) assert.ok(baca(f).length, f); });
 
 test('Tautan antarhalaman ada tujuannya', async () => {
-  const { ALAT } = await import('../js/tampil/alat-daftar.js'), { EKG } = await import('../js/data/ekg.js'), { OBAT } = await import('../js/data/obat.js'), { slugObat } = await import('../js/mesin/obat.js'), { GUIDELINE } = await import('../js/data/guideline.js'), { TAMBAHAN } = await import('../js/data/skor-tambahan.js');
-  const K = JSON.parse(baca('data/kartu.json')), ada = { alat: new Set(ALAT.map(a => a.id)), ekg: new Set(EKG.map(e => e.id)), obat: new Set(OBAT.map(o => slugObat(o.n))), kartu: new Set(['istilah'].concat([K.skor, K.obat, K.tabel, GUIDELINE, TAMBAHAN].flatMap(L => L.map(k => k.kode)))) };
+  const { ALAT } = await import('../js/tampil/alat-daftar.js'), { EKG } = await import('../js/data/ekg.js'), { OBAT } = await import('../js/data/obat.js'), { slugObat } = await import('../js/mesin/obat.js'), { GUIDELINE } = await import('../js/data/guideline.js'), { TAMBAHAN } = await import('../js/data/skor-tambahan.js'), { TKMKB } = await import('../js/data/tkmkb.js');
+  const K = JSON.parse(baca('data/kartu.json')), ada = { alat: new Set(ALAT.map(a => a.id)), ekg: new Set(EKG.map(e => e.id)), obat: new Set(OBAT.map(o => slugObat(o.n))), kartu: new Set(['istilah'].concat([K.skor, K.obat, K.tabel, GUIDELINE, TAMBAHAN, TKMKB].flatMap(L => L.map(k => k.kode)))) };
   let n = 0;
   for (const f of pohon('js/').filter(f => f.endsWith('.js'))) for (const m of baca(f).matchAll(/["']#(alat|ekg|obat|kartu)-([a-z0-9-]+)["']/g)) { n++; assert.ok(ada[m[1]].has(m[2]), f + ': ' + m[0]); }
   assert.ok(n > 100, 'hanya ' + n + ' tautan yang ditemukan');

@@ -61,3 +61,19 @@ export function teksSkor(k) {
   L.push('', 'Ref: ' + k.ref);
   return L.join('\n');
 }
+
+/* Materi lengkap (mis. js/data/tkmkb.js) jadi blok: { t: 'judul' | 'p' | 'butir' | 'tabel' | 'catat' }.
+   "## " judul, "- " butir, "| a | b |" baris tabel (baris pertama judul kolom), "! " catatan aplikasi, lainnya paragraf */
+export function bacaMateri(s) {
+  const B = [], akhir = () => B[B.length - 1];
+  String(s || '').split('\n').forEach(l => {
+    l = l.trim();
+    if (!l) return;
+    if (/^## /.test(l)) return B.push({ t: 'judul', x: l.slice(3).trim() });
+    if (/^! /.test(l)) return B.push({ t: 'catat', x: l.slice(2).trim() });
+    if (/^- /.test(l)) { if (!akhir() || akhir().t !== 'butir') B.push({ t: 'butir', L: [] }); return akhir().L.push(l.slice(2).trim()); }
+    if (/^\|/.test(l)) { const r = l.replace(/^\||\|$/g, '').split('|').map(x => x.trim()); if (!akhir() || akhir().t !== 'tabel') return B.push({ t: 'tabel', kop: r, baris: [] }); return akhir().baris.push(r); }
+    B.push({ t: 'p', x: l });
+  });
+  return B;
+}

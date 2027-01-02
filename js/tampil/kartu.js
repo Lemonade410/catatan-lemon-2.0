@@ -8,10 +8,13 @@ import { SINGKATAN, SINGKATAN_EKG, singkatanDi } from '../data/singkatan.js';
 import { topikGuideline } from '../data/sambung.js';
 import { muatKartu, muatEdukasi, muatUlang } from '../awan.js';
 import { normTeks } from '../mesin/teks.js';
-import { sidikKartu, teksSkor } from '../mesin/kartu.js';
+import { sidikKartu, teksSkor, bacaMateri } from '../mesin/kartu.js';
+import { TKMKB, BUKU_TKMKB } from '../data/tkmkb.js';
 
 // Kelompok guideline, menurut urutan tampilnya. Kartu dari Doc belum punya kelompok, jadi ditulis di sini
-export const KEL = ['Darurat', 'Jantung dan napas', 'Infeksi', 'Saraf dan kepala', 'Metabolik dan saluran cerna', 'Anak', 'Obstetri dan neonatus', 'Trauma dan gigitan', 'Lain'];
+export const KEL = ['Darurat', 'Jantung dan napas', 'Infeksi', 'Saraf dan kepala', 'Metabolik dan saluran cerna', 'Anak', 'Obstetri dan neonatus', 'Trauma dan gigitan', 'Lain', 'Rekomendasi TKMKB (audit BPJS)'];
+// Topik buku TKMKB jadi kartu guideline juga: catatan singkat di baris, materi lengkapnya dilipat
+export const kartuTkmkb = () => TKMKB.map(t => Object.assign({ kel: KEL[KEL.length - 1], acuan: BUKU_TKMKB + ', hal ' + t.hal, kat: 'TKMKB 2025, hal ' + t.hal, kurasi: false, kata: 'tkmkb bpjs audit klaim koding rekam medis' }, t));
 const KEL_DOC = { 'gl-resusitasi': 'Darurat', 'gl-anafilaksis': 'Darurat', 'gl-sepsis': 'Infeksi', 'gl-ska': 'Jantung dan napas', 'gl-stroke': 'Saraf dan kepala', 'gl-kad': 'Metabolik dan saluran cerna', 'gl-elektrolit': 'Metabolik dan saluran cerna', 'gl-diare-anak': 'Anak' };
 // Alat dan skor untuk kartu guideline yang isinya dari Doc
 const LIHAT_DOC = { 'gl-kad': [['#alat-elektrolit', 'Anion gap dan Na koreksi'], ['#alat-cairan', 'Hitung cairan']], 'gl-elektrolit': [['#alat-elektrolit', 'Na, Ca, dan anion gap']], 'gl-diare-anak': [['#alat-dehidrasi', 'Derajat dehidrasi'], ['#alat-cairan', 'Hitung cairan']] };
@@ -20,7 +23,7 @@ const LIHAT_DOC = { 'gl-kad': [['#alat-elektrolit', 'Anion gap dan Na koreksi'],
 function gabungGuideline(tabel) {
   const L = tabel.map(k => Object.assign({ kel: KEL_DOC[k.kode] || 'Lain' }, k));
   GUIDELINE.forEach(g => { const i = L.findIndex(k => k.kode === g.kode); if (i < 0) L.push(g); else if (g.ganti ? L[i].acuan.indexOf(g.ganti) >= 0 : g.sama === sidikKartu(L[i])) L[i] = g; else if (g.lihat) L[i].lihat = g.lihat; });
-  return L.map(k => Object.assign({ jenis: 'tabel', lihat: LIHAT_DOC[k.kode], kat: k.acuan.replace(/ \(KMK [^)]*\)/g, '') }, k)).sort((a, b) => KEL.indexOf(a.kel) - KEL.indexOf(b.kel));
+  return L.map(k => Object.assign({ jenis: 'tabel', lihat: LIHAT_DOC[k.kode], kat: k.acuan.replace(/ \(KMK [^)]*\)/g, '') }, k)).concat(kartuTkmkb().map(k => Object.assign({ jenis: 'tabel' }, k))).sort((a, b) => KEL.indexOf(a.kel) - KEL.indexOf(b.kel));
 }
 // Semua kartu dalam satu daftar: { kode, judul, kat, jenis: 'skor' | 'obat' | 'tabel' | 'istilah', cari }
 export async function daftarKartu() {
@@ -29,7 +32,7 @@ export async function daftarKartu() {
   K.obat.forEach(k => out.push(Object.assign({ jenis: 'obat' }, k)));
   gabungGuideline(K.tabel).forEach(k => out.push(k));
   if (K.istilah.length) out.push({ kode: 'istilah', judul: 'Glosarium singkatan', kat: 'Kepanjangan dan konversi satuan', jenis: 'istilah', istilah: K.istilah.concat(SINGKATAN.concat(SINGKATAN_EKG.filter(x => !SINGKATAN.some(y => y[0] === x[0]))).filter(x => !K.istilah.some(y => y[0].split(/[\s/(]+/).indexOf(x[0]) >= 0))).sort((a, b) => a[0].localeCompare(b[0], 'id')), konversi: K.konversi, tautan: K.tautan });
-  out.forEach(k => { k.cari = normTeks([k.kode.replace(/-/g, ' '), k.judul, k.kat, k.singkatan, k.kata, k.untuk, k.jenis === 'skor' ? k.kel.join(' ') : '', k.jenis === 'obat' ? k.wa : '', k.jenis === 'tabel' ? k.kel + ' ' + k.baris.map(b => b.join(' ')).join(' ') : ''].join(' ')); });
+  out.forEach(k => { k.cari = normTeks([k.kode.replace(/-/g, ' '), k.judul, k.kat, k.singkatan, k.kata, k.untuk, k.jenis === 'skor' ? k.kel.join(' ') : '', k.jenis === 'obat' ? k.wa : '', k.jenis === 'tabel' ? k.kel + ' ' + k.baris.map(b => b.join(' ')).join(' ') + ' ' + (k.materi || '') : ''].join(' ')); });
   return Object.assign(out, { per: K.per });
 }
 // Teks kartu WA jadi susunan yang enak dibaca: judul tebal, butir, baris biasa
@@ -46,6 +49,10 @@ function bacaan(wa) {
   });
   return el;
 }
+// Materi lengkap: judul bagian, paragraf, butir, tabel yang bisa digeser, dan catatan bila isi bukunya meragukan
+const materiLengkap = teks => bacaMateri(teks).map(b => (b.t === 'judul' ? h('h3', null, b.x) : b.t === 'p' ? h('p', null, b.x) : b.t === 'catat' ? h('p', { class: 'awas' }, 'Catatan: ' + b.x)
+  : b.t === 'butir' ? h('ul', null, b.L.map(x => h('li', null, x)))
+    : h('div', { class: 'gl-tabel', tabindex: '0', role: 'region', 'aria-label': 'Tabel, geser ke samping' }, h('table', null, h('thead', null, h('tr', null, b.kop.map(x => h('th', { scope: 'col' }, x)))), h('tbody', null, b.baris.map(r => h('tr', null, r.map((x, i) => (i ? h('td', null, x) : h('th', { scope: 'row' }, x))))))))));
 const daftarUl = (judul, L) => (L && L.length ? h('details', { class: 'lipat lipat--sumber' }, h('summary', null, h('span', null, judul), ikon('bawah', 18)), h('div', { class: 'lipat-isi' }, h('ul', null, L.map(x => h('li', null, rujukan(x)))))) : null);
 // Kartu lain yang berhubungan dengan satu skor: yang ditulis di kartunya, ditambah guideline yang menunjuk ke skor itu
 const terkait = k => (k.lihat || []).concat(GUIDELINE.filter(g => (g.lihat || []).some(x => x[0] === '#kartu-' + k.kode)).map(g => ['#kartu-' + g.kode, 'Guideline: ' + g.judul]));
@@ -67,6 +74,8 @@ export function isiKartu(k, ctx) {
       k.ket && k.ket.length ? h('ul', { class: 'polos' }, k.ket.map(x => h('li', null, x))) : null,
       k.lihat && k.lihat.length ? h('div', { class: 'pils' }, k.lihat.map(x => h('a', { class: 'pil', href: x[0] }, x[1]))) : null,
       sumber.length ? h('details', { class: 'lipat lipat--sumber' }, h('summary', null, h('span', null, 'Sumber'), ikon('bawah', 18)), h('div', { class: 'lipat-isi' }, h('ul', null, sumber))) : null,
+      k.materi ? h('details', { class: 'lipat lipat--materi' }, h('summary', null, h('span', null, 'Materi lengkap'), ikon('bawah', 18)), h('div', { class: 'lipat-isi bacaan' }, materiLengkap(k.materi))) : null,
+      k.kurasi === false ? h('p', { class: 'awas' }, 'Belum dikurasi.') : null,
       h('p', { class: 'awas' }, 'Ringkasan untuk mengingat, bukan pengganti pedoman aslinya. Ikuti protokol RS dan DPJP.'),
       h('div', { class: 'kaki' }, h('div', { class: 'kaki-b' }, tombol('Salin untuk WA', () => salin('*' + k.judul.toUpperCase() + '*\n' + k.baris.map(b => '- *' + b[0] + '*: ' + b[1]).join('\n') + '\n\nRef: ' + k.acuan, k.judul + ' tersalin'), { ikon: 'salin', kelas: 'tb--utama' }))));
   }

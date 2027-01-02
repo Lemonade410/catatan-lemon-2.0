@@ -49,6 +49,8 @@ Tiap animasi satu berkas di `js/animasi/`, didaftarkan di `js/animasi/daftar.js`
 
 `js/data/sambung.js` memasangkan kode topik edukasi dengan kode kartu guideline. Sambungannya muncul di dua sisi, hanya di aplikasi dokter. Topik baru yang punya guideline ditambahkan di sana.
 
+Materi dari buku Rekomendasi TKMKB ada di `js/data/tkmkb.js` dan tampil sebagai kartu guideline kelompok sendiri: catatan singkat di atas, materi lengkap dilipat di bawahnya. Isinya hanya dari buku itu, dengan halaman bukunya. Yang meragukan di buku ditulis sebagai catatan.
+
 ## Isi folder
 
 | Tempat | Isi |
@@ -66,6 +68,7 @@ Tiap animasi satu berkas di `js/animasi/`, didaftarkan di `js/animasi/daftar.js`
 | `js/data/guideline.js` | ringkasan guideline, satu baris satu kartu, dengan sumber per halaman |
 | `js/data/isian.js`, `js/data/skor-tambahan.js` | bentuk klik skor dari Doc dan penghitungnya; skor lain beserta sumbernya |
 | `js/data/sambung.js` | pasangan materi edukasi dan guideline |
+| `js/data/tkmkb.js` | Buku Rekomendasi TKMKB Pusat (BPJS, 2025): 16 topik, catatan singkat dan materi lengkap, dengan halaman bukunya |
 | `js/data/ekg.js` | topik EKG, satu baris satu topik, dengan halaman LITFL-nya |
 | `js/data/ekg-gambar.js`, `js/mesin/ekg.js` | ukuran gelombang tiap skema EKG, dan yang menggambarnya |
 | `js/data/`, `data/` lainnya | template bawaan, kartu dari Doc, singkatan, materi edukasi, kurva gizi |

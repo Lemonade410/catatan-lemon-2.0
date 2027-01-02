@@ -1,10 +1,10 @@
 /* Catatan Lemon 2.0: seluruh berkas aplikasi disimpan di perangkat, supaya terbuka cepat dan tetap jalan tanpa sinyal.
    Catatan pasien tidak pernah lewat sini.
    VERSI dan BERKAS ditulis oleh perkakas/versi.mjs. Jalankan itu setiap sebelum push, kalau tidak perangkat tetap memakai versi lama. */
-const VERSI = '2027-01-01-d2576c87';
+const VERSI = '2027-01-02-625bb2ae';
 const BERKAS = {
   "css/animasi.css": "sha256-offDJ3tkSzWz/bM4fODwd36s0zbMoO5sQJeBszRSics=",
-  "css/app.css": "sha256-DG1aDk80IPvI2xRtdWhqBVA92RJhiV6AQRV0vnNGt9Y=",
+  "css/app.css": "sha256-2MzbzCj53Xq2DMNN8RlryYTN4fKy1co9jQhmaTd+lG0=",
   "css/dasar.css": "sha256-G3uX99787HeiYteIdtEsBnP5QRHUS4ctZ4r04G27PYM=",
   "css/keluarga.css": "sha256-ADy2yzwaTeTwKpftQvS7KBDct0d6XBOv+rLo57ztJVg=",
   "data/edukasi.json": "sha256-nF4YIAY4xyz5SDcN19nj6vZWqxBkrfPHLKjLo8OnQyA=",
@@ -56,6 +56,7 @@ const BERKAS = {
   "js/data/skor-tambahan.js": "sha256-wo83ZqLCMKJWvirDQkyDWLqfvLe/en0aHolg6aimHqQ=",
   "js/data/sumber.js": "sha256-AxUhz/6gOnpFm2xRrOpfswC7gKF0UYHej6et1M0YPOI=",
   "js/data/template.js": "sha256-Q3icoxMYr95HsaHYKoOOB2PgK2xqYwdqazNU7eHjPMw=",
+  "js/data/tkmkb.js": "sha256-ne6NVpMbkLY2MNWfm30SyB7I/zPXobOO7Bag3xbaSS0=",
   "js/elemen.js": "sha256-Fi7n1/gfmIHbYFqajlJLvNggnEYcW5pKnWva7Dhx+UE=",
   "js/keluarga.js": "sha256-BcJdU6zNAfpsEsivbvdsvLazYNAHaRHnfVKoaUjMbf8=",
   "js/main.js": "sha256-aIhbd0wqs0yVqEufKOie9QuPvZYkE/+x7vqL35NQT2Y=",
@@ -68,7 +69,7 @@ const BERKAS = {
   "js/mesin/ekg.js": "sha256-eLAG4WyFYpKf+45p71GE70xk81B36URh4Op5jAOLsJU=",
   "js/mesin/emr.js": "sha256-mYLdvZ3fjeHcaNrSu1SPAoS258XmiloqKZn3GPy2TtM=",
   "js/mesin/gizi.js": "sha256-LlK3MQVWM3zNKBtRxDrq53rUbv4BMKatirhpG4pW1VA=",
-  "js/mesin/kartu.js": "sha256-r7dcc2St0D5/VXm5w5qJnU26FcV1f6UE42LSJEd77b8=",
+  "js/mesin/kartu.js": "sha256-D51I3q2zyLTYutJ0uIpCOKVmVcS837ZFJjaO8mSYYt4=",
   "js/mesin/lab.js": "sha256-PUQQbYwl/8g4B5oI2drYl7eZpw3QCD+xbW5MmzQC8KE=",
   "js/mesin/obat.js": "sha256-d4uNh9J3z7CTHhVTvZTXuWJDICRxj2SxYdv9K2PfOYc=",
   "js/mesin/resep.js": "sha256-lnHjzvBBSxOacynWJpwdOIgsfDnitZ/CxjXowxT9bmQ=",
@@ -101,7 +102,7 @@ const BERKAS = {
   "js/tampil/beranda.js": "sha256-1ZJtAbEHvfu39b/6WPL/4+/zK0fDBpvbqocdppcyrUw=",
   "js/tampil/cppt.js": "sha256-fnCqJ38/dOfZj3gp0ZrwzvkF5eacJs/AzIYRtkrQkr4=",
   "js/tampil/edukasi.js": "sha256-g5bBD6Kr5HwBuE5E9LjyT/3LZjfO0ATDkB60+EAOh8E=",
-  "js/tampil/kartu.js": "sha256-xTm848J7sRxaWqOfLzkoJGji+4DIi4OlKbPxIv/Knes=",
+  "js/tampil/kartu.js": "sha256-18GMGp6zbh28ygHdC5XJh+TRW2yVdPsEQUtHKAdAzKs=",
   "js/tampil/operan.js": "sha256-DLOxRGpUiIDvJZ9FoUSRfpAeFsz+YCiTvvzU27dPLmg=",
   "js/tampil/sisip.js": "sha256-8fd0+m6FU+o0EntDF8C1/5kNMXE4PPT6VxH6nmZnPIo=",
   "js/tampil/tugas.js": "sha256-prmM/IQH0ugJX410CVqKfbCqM16JV4c4ndXSfKB+V2s=",
